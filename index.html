@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Parcial Sistemas Operativos</title>
+<style>
+/* Dirección: hoja de examen académica, azul tinta sobre gris neutro; verde/rojo solo para corrección */
+:root{--bg:#f3f5f8;--card:#ffffff;--ink:#1a2330;--muted:#5b6878;--line:#dbe1e8;--accent:#1d4f9f;--accent-ink:#ffffff;--ok:#17743f;--okbg:#e5f4eb;--bad:#b0271f;--badbg:#fceceb;--warn:#85560a;--warnbg:#fff3dc;--code:#edf0f5;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f141b;--card:#171f29;--ink:#e7ecf2;--muted:#9aa8b8;--line:#2a3441;--accent:#78aaff;--accent-ink:#0b1320;--ok:#62d196;--okbg:#14301f;--bad:#ff8f86;--badbg:#3a1b19;--warn:#f0c26b;--warnbg:#33290f;--code:#212c39;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f141b;--card:#171f29;--ink:#e7ecf2;--muted:#9aa8b8;--line:#2a3441;--accent:#78aaff;--accent-ink:#0b1320;--ok:#62d196;--okbg:#14301f;--bad:#ff8f86;--badbg:#3a1b19;--warn:#f0c26b;--warnbg:#33290f;--code:#212c39;color-scheme:dark}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px 40px}
+.narrow{max-width:560px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin:12px 0}
+h1{font-size:1.55rem;line-height:1.25;margin:.1em 0;text-wrap:balance}
+h2{font-size:1.15rem;margin:.2em 0 .5em}
+.sub{color:var(--muted);margin:0 0 14px}
+.muted{color:var(--muted)} .small{font-size:.875rem}
+code{font-family:var(--mono);background:var(--code);padding:1px 6px;border-radius:5px;font-size:.92em;word-break:break-word}
+.brand{display:flex;gap:12px;align-items:center;padding:20px 0 4px}
+.logo{width:44px;height:44px;border-radius:10px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:700;font-family:var(--mono)}
+.inst{font-weight:600}.carrera{color:var(--muted);font-size:.9rem}
+.facts{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:0 0 16px}
+.facts li{background:var(--code);border-radius:999px;padding:4px 12px;font-size:.875rem}
+.field{display:block;margin:0 0 14px;font-weight:600;font-size:.95rem}
+.field input,.field textarea,.num{display:block;width:100%;margin-top:6px;font:inherit;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:44px}
+.field textarea{min-height:120px;font-family:var(--mono);font-size:.85rem}
+.btn{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px;border-radius:10px;cursor:pointer;min-height:44px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.link{background:none;border:0;color:var(--accent);cursor:pointer;font:inherit;text-decoration:underline;padding:8px 0}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.err{color:var(--bad);margin:0 0 10px}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 0 6px;border-bottom:1px solid var(--line)}
+.toprow{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap}
+.who{font-size:.9rem}.who b{display:block}
+.timer{font-family:var(--mono);font-weight:600}.timer.warn{color:var(--bad)}
+.progress{height:4px;background:var(--line);border-radius:4px;margin:8px 0}
+.progress div{height:100%;background:var(--accent);border-radius:4px;width:0;transition:width .2s}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{min-width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-size:.875rem;cursor:pointer;font-variant-numeric:tabular-nums}
+.chip.done{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip.part{background:var(--warnbg);border-color:var(--warn);color:var(--warn)}
+.chip.cur{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--accent)}
+.q-head{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;font-size:.875rem;color:var(--muted)}
+.q-num{font-weight:700;color:var(--ink)}
+.q-text{margin:0 0 12px;max-width:68ch}.q-text p{margin:.4em 0}
+fieldset.part{border:0;padding:0;margin:0 0 6px}
+legend{font-weight:600;padding:0;margin-bottom:6px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:6px 0;cursor:pointer}
+.opt:hover{border-color:var(--accent)}
+.opt input{margin-top:5px;accent-color:var(--accent);width:18px;height:18px;flex:none}
+.opt:has(input:checked){border-color:var(--accent);background:var(--code)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
+.pfield{font-weight:600;font-size:.92rem}
+.pfield .num{margin-top:4px}
+.pfield.bin .num,.num.mono{font-family:var(--mono)}
+.tbls{display:flex;gap:14px;flex-wrap:wrap;overflow-x:auto}
+table{border-collapse:collapse;font-size:.875rem;font-variant-numeric:tabular-nums}
+th,td{border:1px solid var(--line);padding:4px 10px;text-align:center}
+th{background:var(--code)}
+tr.unm td{color:var(--muted);background:repeating-linear-gradient(135deg,transparent 0 6px,var(--code) 6px 7px)}
+details.tabla{border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin:0 0 14px}
+summary{cursor:pointer;font-weight:600}
+.nav{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:8px}
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);display:grid;place-items:center;padding:16px;z-index:20}
+.modal{background:var(--card);border-radius:14px;padding:22px;max-width:440px;width:100%;border:1px solid var(--line)}
+.modal .nav{justify-content:flex-end}
+.nota{font-size:3rem;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pill{display:inline-block;border-radius:999px;padding:3px 12px;font-size:.85rem;font-weight:600}
+.pill.ok{background:var(--okbg);color:var(--ok)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.part{background:var(--warnbg);color:var(--warn)}
+article.rev{border:1px solid var(--line);border-left-width:5px;border-radius:10px;padding:14px 16px;margin:12px 0;background:var(--card)}
+article.rev.ok{border-left-color:var(--ok)}article.rev.bad{border-left-color:var(--bad)}article.rev.part{border-left-color:var(--warn)}article.rev.key{border-left-color:var(--accent)}
+.rev header{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px;font-size:.875rem}
+.rp{padding:6px 0;border-top:1px dashed var(--line);font-size:.92rem}
+.rp .g{display:block}
+.exp{margin-top:8px;padding:10px 12px;background:var(--code);border-radius:8px;font-size:.9rem}
+.tabs{display:flex;gap:8px;margin:8px 0 12px}
+@media print{.top,.nav,.btn,.link,.tabs{display:none!important}body{background:#fff;color:#000}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript><p style="padding:20px">Este parcial necesita JavaScript habilitado.</p></noscript>
+<script>
+"use strict";
+/* ============================ CONFIGURACIÓN ============================ */
+const CONFIG = {
+  titulo: "Parcial de Sistemas Operativos",
+  subtitulo: "Administración de memoria y Sistemas de archivos (Tanenbaum, Sistemas operativos modernos, 3.ª ed., caps. 3 y 4)",
+  institucion: "CENT N°35 «Profesor José Julián Godoy»",
+  carrera: "Técnico Superior en Desarrollo de Software",
+  version: "2026-1",          // cambiarlo genera exámenes distintos para los mismos alumnos
+  duracionMin: 60,            // 0 = sin límite de tiempo
+  notaAprobacion: 6,
+  mostrarCorreccion: true,    // true: al entregar se muestran respuestas correctas y explicación
+  usarTablaDelLibro: false,   // true: todos usan la tabla de páginas exacta de la Fig. 3-9
+  claveDocente: "godoy35"
+};
+const SAL = "cent35-so-parcial";
+const NPREG = 15;
+
+/* ============================ UTILIDADES ============================ */
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm = s => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+const normId = s => String(s).replace(/[^0-9a-zA-Z]/g, '').toLowerCase();
+function xmur3(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19;}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0;};}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+class Rng{
+  constructor(seed){this.f=mulberry32(xmur3(seed)());}
+  next(){return this.f();}
+  int(a,b){return a+Math.floor(this.next()*(b-a+1));}
+  pick(arr){return arr[this.int(0,arr.length-1)];}
+  shuffle(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=this.int(0,i);[a[i],a[j]]=[a[j],a[i]];}return a;}
+}
+const hash10 = s => {const h=xmur3(s);return((h()>>>0).toString(36)+(h()>>>0).toString(36)).toUpperCase().slice(0,10);};
+const b64e = s => {let bin='';new TextEncoder().encode(s).forEach(x=>bin+=String.fromCharCode(x));return btoa(bin);};
+const b64d = s => new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const seedOf = (v,n,d) => `${v}|${norm(n)}|${normId(d)}`;
+const fmtNota = n => String(n).replace('.', ',');
+const mmss = ms => {const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+function uniqNums(cands, exclude, k){const s=new Set(exclude),out=[];for(const n of cands){if(!s.has(n)){s.add(n);out.push(n);if(out.length===k)break;}}return out;}
+
+/* ============================ BANCO CONCEPTUAL ============================ */
+/* Cada ranura tiene 2 variantes; cada alumno recibe una según su semilla. Las opciones se mezclan. */
+const POOL = {
+q1:[
+ {tema:"3.1 Sin abstracción de memoria",
+  t:"En un sistema sin abstracción de memoria, ¿por qué no se pueden tener dos programas cargados a la vez sin hardware especial?",
+  ok:"Porque ambos usan direcciones físicas absolutas y uno puede sobrescribir las instrucciones o datos del otro.",
+  bad:["Porque el sistema operativo no tiene permiso para cargar más de un programa en la RAM.","Porque cada programa necesita su propia tabla de páginas y esa estructura no existe.","Porque la memoria física se divide en bloques fijos que no alcanzan para dos programas."],
+  exp:"Sin abstracción los programas ven la memoria física directamente: si uno escribe en una dirección (por ejemplo la 2000) puede destruir el valor que usaba el otro. (Sec. 3.1)"},
+ {tema:"3.1 Sin abstracción de memoria",
+  t:"La IBM 360 permitía tener dos programas en memoria. Para resolver la reubicación, ¿qué hacía al cargar el segundo programa?",
+  ok:"Reubicación estática: modificaba sus direcciones al cargarlo, sumándoles la dirección de carga (por ejemplo 16384).",
+  bad:["Usaba un registro base y un registro límite que el hardware sumaba a cada referencia.","Dividía el programa en páginas y las asignaba a marcos mediante una MMU.","Copiaba el primer programa al disco y lo traía de vuelta cuando el segundo terminaba."],
+  exp:"La 360 dividía la memoria en bloques con claves de protección y resolvía la reubicación modificando el programa durante la carga (reubicación estática), solución lenta y complicada. (Sec. 3.1)"}],
+q3:[
+ {tema:"3.2.2 Intercambio",
+  t:"¿Por qué la compactación de memoria generalmente no se utiliza en un sistema con intercambio (swapping)?",
+  ok:"Porque mover todos los procesos para juntar los huecos consume demasiado tiempo de CPU.",
+  bad:["Porque los registros base y límite impiden mover un proceso una vez cargado.","Porque exige que todos los procesos estén en disco al mismo tiempo.","Porque los huecos pequeños nunca pueden reutilizarse aunque se compacten."],
+  exp:"La compactación junta los huecos en uno grande moviendo los procesos hacia abajo, pero copiar tanta memoria lleva demasiado tiempo. (Sec. 3.2.2)"},
+ {tema:"3.2.2 Intercambio",
+  t:"El segmento de datos de un proceso puede crecer mientras se ejecuta. Si tiene un proceso vecino pegado y no hay hueco adyacente, ¿qué puede hacer el sistema?",
+  ok:"Moverlo a un hueco suficientemente grande o sacar procesos a disco; por eso conviene asignar memoria extra al cargarlo.",
+  bad:["Ampliar la memoria física de forma automática sin mover ningún proceso.","Dejar que el proceso invada el espacio del vecino mientras este no lo use.","Terminarlo de inmediato, sin intentar moverlo ni intercambiar ningún proceso."],
+  exp:"Si hay un hueco contiguo el proceso crece sobre él; si no, hay que moverlo a un hueco mayor o intercambiar procesos. Asignar memoria extra al cargarlo reduce esa sobrecarga. (Sec. 3.2.2)"}],
+q4:[
+ {tema:"3.2.3 Administración de memoria libre",
+  t:"En la administración con mapa de bits, ¿qué consecuencia tiene elegir una unidad de asignación muy pequeña?",
+  ok:"El mapa de bits resulta más grande, porque se necesita un bit por cada unidad de memoria.",
+  bad:["El mapa de bits es más chico, pero se desperdicia mucha memoria en la última unidad de cada proceso.","No hay efecto alguno: el tamaño del mapa depende solo de la cantidad de procesos.","La búsqueda de huecos se vuelve más rápida porque hay menos bits que recorrer."],
+  exp:"El tamaño del mapa depende de la memoria total y de la unidad: unidad chica, mapa grande; unidad grande, mapa chico pero se pierde espacio en la última unidad de cada proceso. (Sec. 3.2.3)"},
+ {tema:"3.2.3 Administración de memoria libre",
+  t:"¿Cuál es el principal inconveniente de administrar la memoria libre con un mapa de bits?",
+  ok:"Para ubicar un proceso de k unidades hay que buscar k bits consecutivos en 0, una operación lenta.",
+  bad:["No permite saber qué zonas de la memoria están libres y cuáles ocupadas.","Obliga a mantener una lista doblemente enlazada de huecos ordenada por tamaño.","Al terminar un proceso hay que fusionar a mano los huecos vecinos recorriendo una lista."],
+  exp:"El mapa de bits es simple, pero encontrar una racha de k ceros consecutivos es lento. (Sec. 3.2.3)"}],
+q6:[
+ {tema:"3.3 Memoria virtual",
+  t:"Con memoria virtual paginada, ¿por qué un programa de 64 KB puede ejecutarse en una máquina con solo 32 KB de memoria física?",
+  ok:"Porque solo las páginas necesarias ocupan marcos de memoria física; el resto queda en disco y se trae cuando se necesita.",
+  bad:["Porque el sistema operativo comprime el programa a la mitad al cargarlo.","Porque la MMU duplica automáticamente la cantidad de RAM instalada.","Porque cada instrucción se ejecuta directamente desde el disco sin pasar por la memoria."],
+  exp:"Las páginas virtuales se asignan a marcos, pero no todas deben estar presentes a la vez. Si se referencia una ausente ocurre un fallo de página y el SO la trae del disco. (Sec. 3.3.1)"},
+ {tema:"3.3 Memoria virtual",
+  t:"En el esquema del libro (dirección virtual de 16 bits, páginas de 4 KB, 8 marcos), ¿cómo se forma la dirección física de 15 bits?",
+  ok:"Con los 3 bits del número de marco obtenido de la tabla de páginas, seguidos de los 12 bits de desplazamiento copiados sin cambios.",
+  bad:["Con los 4 bits del número de página virtual seguidos de los 12 bits de desplazamiento.","Sumando aritméticamente el número de marco (3 bits) a la dirección virtual completa.","Con 12 bits de número de marco seguidos de 3 bits de desplazamiento."],
+  exp:"La MMU usa los 4 bits altos como índice en la tabla de páginas; el marco (3 bits) reemplaza al número de página y el desplazamiento de 12 bits pasa igual. (Fig. 3-10)"}],
+q11:[
+ {tema:"4.1.1 Nomenclatura de archivos",
+  t:"¿Qué diferencia hay entre UNIX y Windows respecto de las extensiones de los nombres de archivo?",
+  ok:"En UNIX son solo una convención; en Windows tienen significado y se asocian al programa que «posee» la extensión.",
+  bad:["En UNIX son obligatorias para poder ejecutar un archivo; en Windows son opcionales.","En Windows son solo una convención; en UNIX las interpreta el sistema operativo.","No hay diferencia: en ambos la extensión determina el formato interno del archivo."],
+  exp:"En UNIX la extensión es una convención de los usuarios y programas; en Windows se registra y asocia a una aplicación. (Sec. 4.1.1)"},
+ {tema:"4.1.2 Estructura de archivos",
+  t:"UNIX y Windows ven los archivos como una secuencia no estructurada de bytes. ¿Qué ventaja tiene ese modelo?",
+  ok:"El sistema no impone ni interpreta el contenido, lo que da máxima flexibilidad a los programas de usuario.",
+  bad:["Permite buscar rápidamente un registro por su clave sin recorrer el archivo.","Obliga a que todos los registros tengan igual longitud, lo que simplifica el acceso.","Garantiza que el archivo contenga solo texto ASCII legible."],
+  exp:"El sistema operativo no sabe ni le importa qué hay en el archivo; el significado lo da cada programa. (Sec. 4.1.2)"}],
+q12:[
+ {tema:"4.1.3 Tipos de archivos",
+  t:"En UNIX, ¿qué tipo de archivo se utiliza para modelar los discos?",
+  ok:"Archivos especiales de bloques.",
+  bad:["Archivos especiales de caracteres.","Directorios.","Archivos binarios ejecutables."],
+  exp:"Los archivos especiales de caracteres modelan dispositivos de E/S en serie (terminales, impresoras, redes) y los de bloques modelan discos. (Sec. 4.1.3)"},
+ {tema:"4.1.4 Acceso a archivos",
+  t:"¿Qué ventaja ofrece un archivo de acceso aleatorio frente a uno de acceso secuencial?",
+  ok:"Permite leer bytes o registros en cualquier orden, indicando la posición en la lectura o con una operación seek.",
+  bad:["Ocupa menos espacio en disco porque no guarda atributos.","Solo puede usarse con cintas magnéticas.","Obliga a leer siempre desde el principio, pero con mayor velocidad."],
+  exp:"El acceso secuencial obliga a leer desde el principio; el aleatorio es esencial, por ejemplo, para bases de datos. (Sec. 4.1.4)"}],
+q13:[
+ {tema:"4.1.6 Operaciones de archivos",
+  t:"¿Para qué sirve la llamada <code>open</code> antes de acceder a un archivo?",
+  ok:"Para que el sistema traiga a memoria los atributos y la lista de direcciones de disco del archivo y acelere los accesos posteriores.",
+  bad:["Para borrar el contenido anterior del archivo y dejarlo listo para escribir.","Para liberar el espacio de las tablas internas una vez terminado el acceso.","Para cambiar el propietario del archivo antes de leerlo."],
+  exp:"open carga atributos y direcciones de disco en memoria; close los libera cuando ya no se necesitan. (Sec. 4.1.6)"},
+ {tema:"4.1.7 Programa de ejemplo (copyfile)",
+  t:"En el programa de ejemplo <code>copyfile</code> del libro, ¿cómo se detecta que se llegó al final del archivo de origen?",
+  ok:"La llamada <code>read</code> devuelve 0 bytes leídos y el ciclo de copia termina.",
+  bad:["La llamada <code>write</code> devuelve un valor negativo cuando no hay más datos.","La llamada <code>open</code> devuelve 0 cuando el archivo se terminó de recorrer.","El programa compara el tamaño del archivo con la cantidad de bytes copiados."],
+  exp:"El programa lee bloques con read y los escribe con write; cuando read devuelve 0 no queda nada por leer, cierra ambos archivos y termina sin error. (Sec. 4.1.7)"}],
+q14:[
+ {tema:"4.2.1 Directorios de un solo nivel",
+  t:"¿Cuál es el principal problema de un sistema de directorios de un solo nivel cuando lo usan varios usuarios?",
+  ok:"Dos usuarios pueden elegir el mismo nombre para sus archivos y uno sobrescribiría el del otro.",
+  bad:["Es imposible guardar más de un archivo por usuario.","Ubicar un archivo es lento porque hay que recorrer muchos niveles.","Obliga a usar siempre rutas absolutas muy largas."],
+  exp:"Su ventaja es la simplicidad y la rapidez para ubicar archivos, pero genera conflictos de nombres; los sistemas jerárquicos permiten agrupar los archivos de cada usuario. (Sec. 4.2.1–4.2.2)"},
+ {tema:"4.2.4 Operaciones de directorios",
+  t:"Un archivo aparece en dos directorios mediante enlaces. ¿Qué ocurre al ejecutar <code>unlink</code> sobre uno de esos nombres?",
+  ok:"Se elimina solo esa entrada de directorio; el archivo sigue existiendo mientras quede otro nombre que lo referencie.",
+  bad:["Se borra el archivo y sus datos del disco, y la otra entrada queda apuntando a la nada.","El sistema devuelve un error: unlink solo sirve para directorios vacíos.","Se eliminan ambas entradas de directorio a la vez."],
+  exp:"unlink quita la entrada indicada; si el archivo estaba en un único directorio, desaparece del sistema de archivos. (Sec. 4.2.4)"}]
+};
+
+/* ============================ GENERADORES ============================ */
+function mkRadio(r, key, label, okHtml, badHtmls){
+  const all=[okHtml,...badHtmls].map((h,i)=>({id:'o'+i,html:h}));
+  return {key,label,tipo:'radio',opciones:r.shuffle(all),correcta:'o0'};
+}
+const conceptual = pool => r => {const v=pool[r.int(0,pool.length-1)];return {tema:v.tema,texto:`<p>${v.t}</p>`,partes:[mkRadio(r,'a','',v.ok,v.bad)],exp:v.exp};};
+
+function genBaseLimite(r){
+  const base=r.pick([4096,8192,12288,16384,20480,24576,32768,40960]);
+  const lim=r.pick([4096,8192,12288,16384,20480]);
+  const fault=r.next()<0.35;
+  const addr=fault?lim+r.int(0,3000):4*r.int(1,lim/4-1);
+  const phys=base+addr;
+  const fmt=n=>`Se accede a la dirección física <b>${n}</b>.`;
+  const faultTxt='Se produce una falla (trap) hacia el sistema operativo, porque la dirección es mayor o igual que el límite.';
+  let ok,bad;
+  if(!fault){ok=fmt(phys);bad=uniqNums([addr,base+lim,phys+lim],[phys],2).map(fmt);bad.push(faultTxt);}
+  else{ok=faultTxt;bad=uniqNums([phys,addr,base+lim,phys+lim],[],3).map(fmt);}
+  return {tema:"3.2.1 Registros base y límite",
+    texto:`<p>Un sistema usa reubicación dinámica con registros base y límite. Para el proceso en ejecución: <b>base = ${base}</b> y <b>límite = ${lim}</b>. El proceso ejecuta <code>JMP ${addr}</code>. ¿Qué ocurre?</p>`,
+    partes:[mkRadio(r,'a','',ok,bad)],
+    exp:`El hardware compara la dirección con el límite: ${addr} ${fault?'≥':'<'} ${lim}. `+(fault?'Como no está dentro del espacio del proceso, se genera una falla.':`Como está dentro, suma la base: ${base} + ${addr} = ${phys}.`)};
+}
+
+function genHuecos(r){
+  let sizes,req,first,best,worst;
+  for(let k=0;k<500&&!sizes;k++){
+    const pool=[];while(pool.length<5){const s=r.int(6,40);if(!pool.includes(s))pool.push(s);}
+    const rq=r.int(5,24);
+    const fits=pool.map((s,i)=>i).filter(i=>pool[i]>=rq);
+    if(fits.length<3)continue;
+    const f=fits[0],b=fits.reduce((a,i)=>pool[i]<pool[a]?i:a),w=fits.reduce((a,i)=>pool[i]>pool[a]?i:a);
+    if(new Set([f,b,w]).size===3){sizes=pool;req=rq;first=f;best=b;worst=w;}
+  }
+  if(!sizes){sizes=[14,8,30,12,20];req=10;first=0;best=3;worst=2;}
+  const a=r.pick([{n:'primer ajuste (<i>first fit</i>)',i:first},{n:'mejor ajuste (<i>best fit</i>)',i:best},{n:'peor ajuste (<i>worst fit</i>)',i:worst}]);
+  const tabla=`<div class="tbls"><table><tr><th>Hueco</th>${sizes.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr><tr><th>Tamaño (KB)</th>${sizes.map(s=>`<td>${s}</td>`).join('')}</tr></table></div>`;
+  return {tema:"3.2.3 Listas enlazadas y algoritmos de ubicación",
+    texto:`<p>La memoria libre se administra con una lista enlazada de huecos, recorrida en orden de dirección creciente (hueco 1 primero). Llega un proceso que necesita <b>${req} KB</b> y el sistema usa <b>${a.n}</b>.</p>`,
+    contexto:tabla,
+    partes:[
+      {key:'a',label:'¿Qué hueco se asigna al proceso?',tipo:'radio',opciones:sizes.map((s,i)=>({id:'o'+i,html:`Hueco ${i+1} (${s} KB)`})),correcta:'o'+a.i},
+      {key:'b',label:'Tamaño del hueco que queda luego de la asignación (KB)',tipo:'num',correcta:sizes[a.i]-req}],
+    exp:`Huecos donde entra el proceso: ${sizes.map((s,i)=>s>=req?`${i+1} (${s} KB)`:null).filter(Boolean).join(', ')}. Primer ajuste: hueco ${first+1}; mejor ajuste: hueco ${best+1}; peor ajuste: hueco ${worst+1}. Con ${a.n.replace(/<[^>]+>/g,'')}: hueco ${a.i+1}, ${sizes[a.i]} − ${req} = ${sizes[a.i]-req} KB.`};
+}
+
+/* --- Paginación (Figs. 3-9 y 3-10): 16 páginas de 4 KB, 8 marcos --- */
+const TABLA_LIBRO=[2,1,6,0,4,3,null,null,null,5,null,7,null,null,null,null];
+function genTabla(r){
+  if(CONFIG.usarTablaDelLibro)return TABLA_LIBRO.slice();
+  const pages=r.shuffle([...Array(16).keys()]).slice(0,8),frames=r.shuffle([...Array(8).keys()]);
+  const t=Array(16).fill(null);pages.forEach((p,i)=>t[p]=frames[i]);return t;
+}
+function tablaHtml(t){
+  const half=(a,b)=>`<table><tr><th>Página virtual</th><th>Direcciones virtuales</th><th>Marco</th><th>Direcciones físicas</th></tr>${t.slice(a,b).map((f,i)=>{const p=a+i;return f===null?`<tr class="unm"><td>${p}</td><td>${p*4}K–${p*4+4}K</td><td>✕</td><td>—</td></tr>`:`<tr><td>${p}</td><td>${p*4}K–${p*4+4}K</td><td><b>${f}</b></td><td>${f*4}K–${f*4+4}K</td></tr>`;}).join('')}</table>`;
+  return `<details class="tabla" open><summary>Tabla de páginas del ejercicio (como la Fig. 3-9)</summary><p class="muted small">Direcciones virtuales de 16 bits (64 KB) y páginas de 4 KB (4096 bytes): 16 páginas virtuales. Memoria física de 32 KB: 8 marcos de página. ✕ = página no mapeada (bit presente/ausente = 0). «0K–4K» abarca las direcciones 0 a 4095, «4K–8K» las 4096 a 8191, etc.</p><div class="tbls">${half(0,8)}${half(8,16)}</div></details>`;
+}
+const mapped=t=>t.map((f,p)=>f===null?-1:p).filter(p=>p>=0);
+const unmapped=t=>t.map((f,p)=>f===null?p:-1).filter(p=>p>=0);
+const offRand=r=>r.next()<0.3?r.int(1,60):r.int(1,4095);
+
+function genPag1(r,t){
+  const p=r.pick(mapped(t)),off=offRand(r),va=p*4096+off,f=t[p],pa=f*4096+off;
+  return {tema:"3.3.1 Paginación: traducción de direcciones",contexto:tablaHtml(t),
+    texto:`<p>Un programa ejecuta la instrucción <code>MOV REG,${va}</code>. La MMU traduce la dirección virtual usando la tabla de páginas. Complete cada paso (todo en decimal).</p>`,
+    partes:[{key:'a',label:'Número de página virtual',tipo:'num',correcta:p},{key:'b',label:'Desplazamiento dentro de la página',tipo:'num',correcta:off},{key:'c',label:'Número de marco de página',tipo:'num',correcta:f},{key:'d',label:'Dirección física resultante',tipo:'num',correcta:pa}],
+    exp:`${va} = ${p}×4096 + ${off} → página ${p}, desplazamiento ${off}. La tabla asigna la página ${p} al marco ${f}. Dirección física = ${f}×4096 + ${off} = ${pa}.`};
+}
+function genPag2(r,t){
+  const u=r.pick(unmapped(t)),off=offRand(r),va=u*4096+off;
+  const pf=r.pick(mapped(t)),f=t[pf],np=f*4096+off;
+  let f2;do{f2=r.int(0,7);}while(f2===f&&false);
+  const fake=f2*4096+off;
+  return {tema:"3.3.1 Paginación: fallo de página",contexto:tablaHtml(t),
+    texto:`<p>Con la misma tabla de páginas, el programa ejecuta <code>MOV REG,${va}</code>.</p>`,
+    partes:[
+      {key:'a',label:'Número de página virtual referenciada',tipo:'num',correcta:u},
+      mkRadio(r,'b','¿Qué ocurre al intentar traducir esa dirección?','Fallo de página: la página no está mapeada (bit presente/ausente = 0) y la MMU genera una trampa al sistema operativo.',[`La MMU la traduce normalmente y se accede a la dirección física ${fake}.`,'Se produce un error de protección porque la dirección supera el espacio de direcciones del proceso.','El programa termina automáticamente: una página sin marco asignado nunca puede cargarse.']),
+      {key:'c',label:`Para resolver el fallo, el SO desaloja la página virtual ${pf} y carga la página ${u} en el marco que esta ocupaba; luego reinicia la instrucción. ¿Con qué dirección física se accede ahora?`,tipo:'num',correcta:np}],
+    exp:`${va} = ${u}×4096 + ${off}: la página ${u} no está mapeada (✕) → fallo de página. La página ${pf} ocupaba el marco ${f}; la página ${u} se carga ahí. Nueva dirección física = ${f}×4096 + ${off} = ${np}.`};
+}
+function genPag3(r,t){
+  const p=r.pick(mapped(t)),off=r.int(0,4095),f=t[p],pa=f*4096+off;
+  const pb=p.toString(2).padStart(4,'0'),ob=off.toString(2).padStart(12,'0');
+  const bits=(pb+ob).match(/.{4}/g).join(' ');
+  return {tema:"3.3.1 Paginación: división en bits (Fig. 3-10)",contexto:tablaHtml(t),
+    texto:`<p>La MMU recibe la dirección virtual de 16 bits <code>${bits}</code> (agrupada de a 4 bits para facilitar la lectura). Recuerde que 4 bits seleccionan la página y 12 bits son el desplazamiento.</p>`,
+    partes:[{key:'a',label:'Número de página virtual (decimal)',tipo:'num',correcta:p},{key:'b',label:'Desplazamiento (decimal)',tipo:'num',correcta:off},{key:'c',label:'Dirección física de salida, de 15 bits (binario)',tipo:'bin',bits:15,correcta:pa}],
+    exp:`Los 4 bits altos ${pb} = página ${p}; los 12 bits bajos ${ob} = desplazamiento ${off}. La tabla da el marco ${f} = ${f.toString(2).padStart(3,'0')} (3 bits). Salida = ${f.toString(2).padStart(3,'0')} ${ob} = ${pa.toString(2).padStart(15,'0')} (decimal ${pa}).`};
+}
+function genPag4(r,t){
+  const f=r.int(0,7),off=r.int(1,4095),pa=f*4096+off,p=t.indexOf(f),va=p*4096+off;
+  return {tema:"3.3.1 Paginación: traducción inversa",contexto:tablaHtml(t),
+    texto:`<p>Un dato fue leído de la dirección <b>física ${pa}</b>. Usando la tabla de páginas, determine qué dirección virtual generó el programa para acceder a él (decimal).</p>`,
+    partes:[{key:'a',label:'Número de marco de página',tipo:'num',correcta:f},{key:'b',label:'Número de página virtual mapeada a ese marco',tipo:'num',correcta:p},{key:'c',label:'Dirección virtual correspondiente',tipo:'num',correcta:va}],
+    exp:`${pa} = ${f}×4096 + ${off} → marco ${f}, desplazamiento ${off}. La tabla indica que el marco ${f} contiene la página virtual ${p}. Dirección virtual = ${p}×4096 + ${off} = ${va}.`};
+}
+
+function genRuta(r){
+  const names=r.shuffle(['usr','home','ast','alfredo','proyectos','docs','tmp','src','bin','etc','var','tareas','cent35','so','lib','informes','practicas']);
+  const depth=r.int(3,4),wd=names.slice(0,depth),rest=names.slice(depth,depth+2),up=r.int(1,2);
+  const abs=a=>'/'+a.join('/');
+  const ok=abs(wd.slice(0,depth-up).concat(rest));
+  const bad=[1,2,3].filter(u=>u!==up).map(u=>abs(wd.slice(0,depth-u).concat(rest)));
+  bad.push(abs(wd.concat(rest)));
+  const rel='../'.repeat(up)+rest.join('/');
+  return {tema:"4.2.3 Nombres de rutas",
+    texto:`<p>El directorio de trabajo de un proceso es <code>${abs(wd)}</code>. El proceso accede a un archivo con la ruta relativa <code>${rel}</code>. Recuerde que <code>.</code> es el directorio actual y <code>..</code> su directorio padre. ¿Cuál es la ruta absoluta del archivo?</p>`,
+    partes:[mkRadio(r,'a','',`<code>${ok}</code>`,bad.map(b=>`<code>${b}</code>`))],
+    exp:`Cada <code>..</code> sube un nivel desde ${abs(wd)}: ${up} ${up===1?'nivel':'niveles'} → ${abs(wd.slice(0,depth-up))||'/'}. Luego se agrega ${rest.join('/')}. Resultado: ${ok}.`};
+}
+
+function buildExam(seedStr){
+  const mk=i=>new Rng(seedStr+'#q'+i);
+  const t=genTabla(new Rng(seedStr+'#tabla'));
+  const B=[conceptual(POOL.q1),genBaseLimite,conceptual(POOL.q3),conceptual(POOL.q4),genHuecos,conceptual(POOL.q6),
+    r=>genPag1(r,t),r=>genPag2(r,t),r=>genPag3(r,t),r=>genPag4(r,t),
+    conceptual(POOL.q11),conceptual(POOL.q12),conceptual(POOL.q13),conceptual(POOL.q14),genRuta];
+  return B.map((b,i)=>{const q=b(mk(i));q.n=i+1;return q;});
+}
+
+/* ============================ CORRECCIÓN ============================ */
+const parseNum=s=>{const x=String(s||'').replace(/[\s. ]/g,'');return /^\d+$/.test(x)?parseInt(x,10):NaN;};
+function gradePart(p,g){
+  g=String(g||'');
+  if(p.tipo==='radio')return g===p.correcta;
+  if(p.tipo==='num')return parseNum(g)===p.correcta;
+  if(p.tipo==='bin'){const x=g.replace(/[\s_]/g,'');return /^[01]+$/.test(x)&&x.length<=p.bits&&parseInt(x,2)===p.correcta;}
+  return false;
+}
+function gradeAll(exam,answers){
+  const det=exam.map((q,i)=>{const a=answers[i]||{};const parts=q.partes.map(p=>({p,given:a[p.key]||'',ok:gradePart(p,a[p.key])}));return {q,parts,frac:parts.filter(x=>x.ok).length/parts.length};});
+  const total=det.reduce((s,d)=>s+d.frac,0);
+  return {det,total,nota:Math.round(total/exam.length*1000)/100};
+}
+const answersArr=(exam,answers)=>exam.map((q,i)=>q.partes.map(p=>String((answers[i]||{})[p.key]||'')));
+const codeOf=(v,n,d,arr,nota)=>hash10([SAL,v,norm(n),normId(d),JSON.stringify(arr),nota].join('|'));
+const filled=(q,a)=>q.partes.filter(p=>String((a||{})[p.key]||'').trim()!=='').length;
+
+/* ============================ ESTADO ============================ */
+const app=$('#app');
+const S={alumno:null,seedStr:'',exam:[],answers:{},cur:0,startedAt:0,finished:null,key:'',timer:null};
+const store={
+  get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},
+  set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+};
+const persist=()=>store.set(S.key,{alumno:S.alumno,answers:S.answers,cur:S.cur,startedAt:S.startedAt,finished:S.finished});
+const stopTimer=()=>{if(S.timer){clearInterval(S.timer);S.timer=null;}};
+
+/* ============================ VISTAS ============================ */
+function viewInicio(){
+  stopTimer();
+  app.innerHTML=`<div class="wrap narrow">
+  <div class="brand"><div class="logo">SO</div><div><div class="inst">${esc(CONFIG.institucion)}</div><div class="carrera">${esc(CONFIG.carrera)}</div></div></div>
+  <div class="card">
+    <h1>${esc(CONFIG.titulo)}</h1>
+    <p class="sub">${esc(CONFIG.subtitulo)}</p>
+    <ul class="facts"><li><b>${NPREG}</b> preguntas</li>${CONFIG.duracionMin?`<li><b>${CONFIG.duracionMin}</b> minutos</li>`:''}<li>Temas 3.1 a 3.3 y 4.1 a 4.2</li><li>Con calculadora</li></ul>
+    <form id="f-inicio" autocomplete="off">
+      <label class="field" for="in-nombre">Apellido y nombre<input id="in-nombre" required></label>
+      <label class="field" for="in-id">DNI o legajo<input id="in-id" required inputmode="numeric"></label>
+      <p class="err" id="err" hidden></p>
+      <button class="btn primary" type="submit" id="b-start">Comenzar el parcial</button>
+    </form>
+    <p class="muted small">Cada alumno recibe una versión propia: los valores de los ejercicios y el orden de las opciones cambian. Si recargás la página, retomás donde estabas y el tiempo sigue corriendo. Al entregar no se puede volver atrás.</p>
+  </div>
+  <button class="link" id="b-doc">Acceso docente</button></div>`;
+  $('#f-inicio').addEventListener('submit',e=>{
+    e.preventDefault();
+    const n=$('#in-nombre').value.trim().replace(/\s+/g,' '),d=$('#in-id').value.trim(),err=$('#err');
+    if(n.length<3||normId(d).length<3){err.textContent='Completá tu apellido y nombre y tu DNI o legajo.';err.hidden=false;return;}
+    comenzar(n,d);
+  });
+  $('#b-doc').addEventListener('click',viewDocLogin);
+}
+
+function comenzar(nombre,id){
+  S.alumno={nombre,id};
+  S.seedStr=seedOf(CONFIG.version,nombre,id);
+  S.exam=buildExam(S.seedStr);
+  S.key='parcialSO:'+hash10(S.seedStr);
+  const sv=store.get(S.key);
+  S.answers=(sv&&sv.answers)||{};S.cur=(sv&&sv.cur)||0;S.startedAt=(sv&&sv.startedAt)||Date.now();S.finished=(sv&&sv.finished)||null;
+  persist();
+  if(S.finished)return viewResultado();
+  viewExamen();
+}
+
+function viewExamen(){
+  app.innerHTML=`<div class="wrap">
+  <div class="top"><div class="toprow"><div class="who"><b>${esc(S.alumno.nombre)}</b><span class="muted">${esc(S.alumno.id)}</span></div>
+  <div class="toprow" style="gap:12px">${CONFIG.duracionMin?'<span class="timer" id="timer"></span>':''}<button class="btn" id="b-fin">Entregar</button></div></div>
+  <div class="progress"><div id="bar"></div></div><nav class="chips" id="chips" aria-label="Preguntas"></nav></div>
+  <main id="qbox"></main>
+  <div class="nav"><button class="btn" id="b-prev">← Anterior</button><button class="btn primary" id="b-next">Siguiente →</button></div></div>`;
+  $('#chips').innerHTML=S.exam.map((q,i)=>`<button class="chip" data-go="${i}" aria-label="Pregunta ${i+1}">${i+1}</button>`).join('');
+  $('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)showQ(+b.dataset.go);});
+  $('#b-prev').addEventListener('click',()=>showQ(S.cur-1));
+  $('#b-next').addEventListener('click',()=>{if(S.cur<NPREG-1)showQ(S.cur+1);else confirmFin();});
+  $('#b-fin').addEventListener('click',confirmFin);
+  $('#qbox').addEventListener('input',onInput);
+  $('#qbox').addEventListener('change',onInput);
+  showQ(Math.min(S.cur,NPREG-1));
+  if(CONFIG.duracionMin){tick();stopTimer();S.timer=setInterval(tick,1000);}
+}
+function tick(){
+  const rem=S.startedAt+CONFIG.duracionMin*60000-Date.now();
+  const t=$('#timer');if(t){t.textContent='⏱ '+mmss(rem);t.classList.toggle('warn',rem<5*60000);}
+  if(rem<=0)finalizar(true);
+}
+function onInput(e){
+  const t=e.target;if(t.dataset.q===undefined)return;
+  const i=+t.dataset.q;(S.answers[i]=S.answers[i]||{})[t.dataset.p]=t.value;
+  persist();refreshNav();
+}
+function refreshNav(){
+  let done=0;
+  S.exam.forEach((q,i)=>{const n=filled(q,S.answers[i]);const c=$(`[data-go="${i}"]`);if(!c)return;
+    c.className='chip'+(n===q.partes.length?' done':n>0?' part':'')+(i===S.cur?' cur':'');if(n===q.partes.length)done++;});
+  const bar=$('#bar');if(bar)bar.style.width=(done/NPREG*100)+'%';
+}
+function partHtml(i,p,a){
+  const v=(a||{})[p.key]||'';
+  if(p.tipo==='radio')return `<fieldset class="part">${p.label?`<legend>${p.label}</legend>`:''}${p.opciones.map(o=>`<label class="opt"><input type="radio" name="q${i}${p.key}" value="${o.id}" data-q="${i}" data-p="${p.key}"${v===o.id?' checked':''}><span>${o.html}</span></label>`).join('')}</fieldset>`;
+  return `<label class="pfield ${p.tipo}">${p.label}<input class="num${p.tipo==='bin'?' mono':''}" type="text" inputmode="${p.tipo==='bin'?'numeric':'numeric'}" autocomplete="off" data-q="${i}" data-p="${p.key}" value="${esc(v)}" placeholder="${p.tipo==='bin'?'solo 0 y 1':'número'}"></label>`;
+}
+function showQ(i){
+  S.cur=i;const q=S.exam[i],a=S.answers[i];
+  const nums=q.partes.filter(p=>p.tipo!=='radio'),rads=q.partes.filter(p=>p.tipo==='radio');
+  $('#qbox').innerHTML=`<section class="card"><div class="q-head"><span class="q-num">Pregunta ${q.n} de ${NPREG}</span><span>${esc(q.tema)}</span></div>
+  <div class="q-text">${q.texto}</div>${q.contexto||''}
+  ${rads.map(p=>partHtml(i,p,a)).join('')}${nums.length?`<div class="grid">${nums.map(p=>partHtml(i,p,a)).join('')}</div>`:''}</section>`;
+  $('#b-prev').disabled=i===0;$('#b-next').textContent=i===NPREG-1?'Revisar y entregar':'Siguiente →';
+  persist();refreshNav();window.scrollTo(0,0);
+}
+function confirmFin(){
+  const sin=S.exam.filter((q,i)=>filled(q,S.answers[i])<q.partes.length).length;
+  const o=document.createElement('div');o.className='overlay';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');
+  o.innerHTML=`<div class="modal"><h2>¿Entregar el parcial?</h2><p>${sin?`Tenés <b>${sin}</b> ${sin===1?'pregunta':'preguntas'} sin completar.`:'Respondiste todas las preguntas.'} Una vez entregado no se puede modificar.</p><div class="nav"><button class="btn" id="m-no">Volver al parcial</button><button class="btn primary" id="m-si">Entregar</button></div></div>`;
+  document.body.appendChild(o);$('#m-no',o).focus();
+  $('#m-no',o).addEventListener('click',()=>o.remove());
+  $('#m-si',o).addEventListener('click',()=>{o.remove();finalizar(false);});
+}
+function finalizar(auto){
+  if(S.finished)return;stopTimer();
+  S.finished={t:Date.now(),auto:!!auto};persist();
+  document.querySelectorAll('.overlay').forEach(o=>o.remove());
+  viewResultado();
+}
+
+/* ---------- revisión (alumno, docente y clave) ---------- */
+const givenHtml=(p,g)=>!g?'<i>sin responder</i>':p.tipo==='radio'?((p.opciones.find(o=>o.id===g)||{}).html||esc(g)):`<code>${esc(g)}</code>`;
+const correctHtml=p=>p.tipo==='radio'?p.opciones.find(o=>o.id===p.correcta).html:p.tipo==='bin'?`<code>${p.correcta.toString(2).padStart(p.bits,'0')}</code>`:`<code>${p.correcta}</code>`;
+function reviewHtml(det,{given,correct}){
+  return det.map(d=>{
+    const st=!given?'key':d.frac===1?'ok':d.frac===0?'bad':'part';
+    const pill=!given?'':d.frac===1?'<span class="pill ok">✔ Correcta</span>':d.frac===0?'<span class="pill bad">✘ Incorrecta</span>':`<span class="pill part">◐ Parcial ${d.parts.filter(x=>x.ok).length}/${d.parts.length}</span>`;
+    const body=correct?`<div class="q-text">${d.q.texto}</div>${d.q.contexto&&d.q.partes.some(p=>p.tipo!=='radio')?'':(d.q.contexto||'')}
+      ${d.parts.map(x=>`<div class="rp">${x.p.label?`<b>${x.p.label}</b>`:''}${given?`<span class="g">Respuesta del alumno: ${givenHtml(x.p,x.given)} ${x.ok?'✔':'✘'}</span>`:''}<span class="g">Correcta: ${correctHtml(x.p)}</span></div>`).join('')}
+      <div class="exp">${d.q.exp}</div>`:'';
+    return `<article class="rev ${st}"><header><b>P${d.q.n}</b><span class="muted">${esc(d.q.tema)}</span>${pill}</header>${body}</article>`;
+  }).join('');
+}
+
+function viewResultado(){
+  stopTimer();
+  const g=gradeAll(S.exam,S.answers),arr=answersArr(S.exam,S.answers);
+  const code=codeOf(CONFIG.version,S.alumno.nombre,S.alumno.id,arr,g.nota);
+  const secs=Math.round((S.finished.t-S.startedAt)/1000);
+  const payload=b64e(JSON.stringify({v:CONFIG.version,n:S.alumno.nombre,d:S.alumno.id,t:new Date(S.finished.t).toISOString(),a:arr,s:g.nota,c:code}));
+  const marks=g.det.map(d=>`P${d.q.n} ${d.frac===1?'✔':d.frac===0?'✘':'◐'}`).join('  ');
+  const fecha=new Date(S.finished.t).toLocaleString('es-AR');
+  const comp=`${CONFIG.titulo.toUpperCase()} (versión ${CONFIG.version})\nAlumno: ${S.alumno.nombre}\nDNI/Legajo: ${S.alumno.id}\nEntregado: ${fecha}${S.finished.auto?' (por fin de tiempo)':''}\nTiempo utilizado: ${mmss(secs*1000)}\nNota: ${fmtNota(g.nota)} / 10  (${fmtNota(Math.round(g.total*100)/100)} de ${NPREG} puntos)\nCódigo de verificación: ${code}\n${marks}\n\nDATOS:${payload}`;
+  const aprob=g.nota>=CONFIG.notaAprobacion;
+  app.innerHTML=`<div class="wrap">
+  <div class="brand"><div class="logo">SO</div><div><div class="inst">${esc(S.alumno.nombre)}</div><div class="carrera">${esc(S.alumno.id)} · entregado ${esc(fecha)}</div></div></div>
+  <div class="card"><div class="toprow"><div><div class="muted small">Nota</div><div class="nota">${fmtNota(g.nota)}<span class="muted" style="font-size:1.2rem"> / 10</span></div></div>
+  <div><span class="pill ${aprob?'ok':'bad'}">${aprob?'Aprobado':'Por debajo de la nota mínima ('+CONFIG.notaAprobacion+')'}</span><p class="muted small" style="margin:6px 0 0">${fmtNota(Math.round(g.total*100)/100)} de ${NPREG} puntos${S.finished.auto?' · se agotó el tiempo':''}</p></div></div></div>
+  <div class="card"><h2>Comprobante de entrega</h2><p class="muted small">Copiá este texto completo y enviáselo a tu docente (por correo o por el campus). Incluye tus respuestas y un código de verificación.</p>
+  <label class="field" for="comp" style="margin:0"><textarea id="comp" readonly>${esc(comp)}</textarea></label>
+  <div class="nav" style="justify-content:flex-start"><button class="btn primary" id="b-copy">Copiar comprobante</button></div></div>
+  <h2>${CONFIG.mostrarCorreccion?'Corrección':'Resumen por pregunta'}</h2>
+  ${CONFIG.mostrarCorreccion?reviewHtml(g.det,{given:true,correct:true}):`<div class="card">${g.det.map(d=>`<span class="pill ${d.frac===1?'ok':d.frac===0?'bad':'part'}" style="margin:3px">P${d.q.n} ${d.frac===1?'✔':d.frac===0?'✘':'◐'}</span>`).join('')}</div>`}</div>`;
+  $('#b-copy').addEventListener('click',async e=>{
+    try{await navigator.clipboard.writeText(comp);}catch(x){const t=$('#comp');t.focus();t.select();try{document.execCommand('copy');}catch(y){}}
+    e.target.textContent='¡Copiado!';setTimeout(()=>{e.target.textContent='Copiar comprobante';},2000);
+  });
+  $('#comp').addEventListener('focus',e=>e.target.select());
+}
+
+/* ---------- modo docente ---------- */
+function viewDocLogin(){
+  app.innerHTML=`<div class="wrap narrow"><div class="card"><h1>Acceso docente</h1><form id="f-doc"><label class="field" for="in-clave">Clave<input id="in-clave" type="password"></label><p class="err" id="err" hidden></p><div class="nav" style="justify-content:flex-start"><button class="btn primary" type="submit">Entrar</button><button class="btn" type="button" id="b-back">Volver</button></div></form><p class="muted small">Esta clave está en el código de la página: sirve para ordenar el acceso, no como medida de seguridad.</p></div></div>`;
+  $('#b-back').addEventListener('click',viewInicio);
+  $('#f-doc').addEventListener('submit',e=>{e.preventDefault();if($('#in-clave').value===CONFIG.claveDocente)viewDocente();else{$('#err').textContent='Clave incorrecta.';$('#err').hidden=false;}});
+}
+function viewDocente(){
+  app.innerHTML=`<div class="wrap"><div class="brand"><div class="logo">SO</div><div><div class="inst">Panel docente</div><div class="carrera">Versión del examen: ${esc(CONFIG.version)}</div></div></div>
+  <div class="card"><h2>Validar una entrega</h2><p class="muted small">Pegá el comprobante completo que envió el alumno. Se regenera su examen, se vuelve a corregir y se comprueba el código.</p>
+  <label class="field" for="d-comp"><textarea id="d-comp"></textarea></label><button class="btn primary" id="b-val">Validar y corregir</button></div>
+  <div class="card"><h2>Clave de respuestas de un alumno</h2><div class="grid"><label class="field" for="k-n">Apellido y nombre<input id="k-n"></label><label class="field" for="k-d">DNI o legajo<input id="k-d"></label></div><button class="btn" id="b-key">Ver examen resuelto</button></div>
+  <div id="d-out"></div><button class="link" id="b-out">Salir</button></div>`;
+  $('#b-out').addEventListener('click',viewInicio);
+  $('#b-val').addEventListener('click',()=>{
+    const out=$('#d-out');
+    try{
+      const m=$('#d-comp').value.match(/DATOS:\s*([A-Za-z0-9+\/=]+)/);if(!m)throw new Error('No se encontró la línea DATOS: en el texto pegado.');
+      const P=JSON.parse(b64d(m[1])),exam=buildExam(seedOf(P.v,P.n,P.d));
+      const ans={};P.a.forEach((vals,i)=>{ans[i]={};exam[i].partes.forEach((p,j)=>ans[i][p.key]=vals[j]||'');});
+      const g=gradeAll(exam,ans),code=codeOf(P.v,P.n,P.d,P.a,g.nota),okc=code===P.c;
+      out.innerHTML=`<div class="card"><h2>${esc(P.n)} · ${esc(P.d)}</h2><p>Entregado: ${esc(new Date(P.t).toLocaleString('es-AR'))} · versión ${esc(P.v)}</p>
+      <p><b>Nota recalculada: ${fmtNota(g.nota)} / 10</b> (declarada por el alumno: ${esc(fmtNota(P.s))})</p>
+      <p><span class="pill ${okc?'ok':'bad'}">${okc?'✔ El código de verificación coincide':'✘ El código no coincide: el comprobante fue alterado o es de otra versión'}</span></p></div>${reviewHtml(g.det,{given:true,correct:true})}`;
+    }catch(e){out.innerHTML=`<div class="card"><p class="err">No se pudo validar: ${esc(e.message)}</p></div>`;}
+  });
+  $('#b-key').addEventListener('click',()=>{
+    const n=$('#k-n').value.trim(),d=$('#k-d').value.trim();
+    if(!n||!d){$('#d-out').innerHTML='<div class="card"><p class="err">Completá nombre y DNI o legajo.</p></div>';return;}
+    const exam=buildExam(seedOf(CONFIG.version,n,d));
+    const det=exam.map(q=>({q,parts:q.partes.map(p=>({p,given:'',ok:false})),frac:0}));
+    $('#d-out').innerHTML=`<div class="card"><h2>Examen resuelto de ${esc(n)} · ${esc(d)}</h2></div>${reviewHtml(det,{given:false,correct:true})}`;
+  });
+}
+
+viewInicio();
+</script>
+</body>
+</html>
