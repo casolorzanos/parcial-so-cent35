@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Parcial Sistemas Operativos</title>
+<title>Recuperatorio Sistemas Operativos</title>
 <style>
 /* Dirección: hoja de examen académica, azul tinta sobre gris neutro; verde/rojo solo para corrección */
 :root{--bg:#f3f5f8;--card:#ffffff;--ink:#1a2330;--muted:#5b6878;--line:#dbe1e8;--accent:#1d4f9f;--accent-ink:#ffffff;--ok:#17743f;--okbg:#e5f4eb;--bad:#b0271f;--badbg:#fceceb;--warn:#85560a;--warnbg:#fff3dc;--code:#edf0f5;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
@@ -92,19 +92,19 @@ article.rev.ok{border-left-color:var(--ok)}article.rev.bad{border-left-color:var
 "use strict";
 /* ============================ CONFIGURACIÓN ============================ */
 const CONFIG = {
-  titulo: "Parcial de Sistemas Operativos",
+  titulo: "Recuperatorio de Sistemas Operativos",
   subtitulo: "Administración de memoria y Sistemas de archivos (Tanenbaum, Sistemas operativos modernos, 3.ª ed., caps. 3 y 4)",
   institucion: "CENT N°35 «Profesor José Julián Godoy»",
   carrera: "Técnico Superior en Desarrollo de Software",
-  version: "2026-1",          // cambiarlo genera exámenes distintos para los mismos alumnos
+  version: "2026-2",          // cambiarlo genera exámenes distintos para los mismos alumnos
   duracionMin: 60,            // 0 = sin límite de tiempo
   notaAprobacion: 6,
   mostrarCorreccion: true,    // true: al entregar se muestran respuestas correctas y explicación
   usarTablaDelLibro: false,   // true: todos usan la tabla de páginas exacta de la Fig. 3-9
   claveDocente: "godoy35"
 };
-const SAL = "cent35-so-parcial";
-const NPREG = 15;
+const SAL = "cent35-so-parcial2";
+const NPREG = 14;
 
 /* ============================ UTILIDADES ============================ */
 const $ = (s, el = document) => el.querySelector(s);
@@ -131,94 +131,116 @@ function uniqNums(cands, exclude, k){const s=new Set(exclude),out=[];for(const n
 /* ============================ BANCO CONCEPTUAL ============================ */
 /* Cada ranura tiene 2 variantes; cada alumno recibe una según su semilla. Las opciones se mezclan. */
 const POOL = {
-q1:[
+c1:[
  {tema:"3.1 Sin abstracción de memoria",
-  t:"En un sistema sin abstracción de memoria, ¿por qué no se pueden tener dos programas cargados a la vez sin hardware especial?",
-  ok:"Porque ambos usan direcciones físicas absolutas y uno puede sobrescribir las instrucciones o datos del otro.",
-  bad:["Porque el sistema operativo no tiene permiso para cargar más de un programa en la RAM.","Porque cada programa necesita su propia tabla de páginas y esa estructura no existe.","Porque la memoria física se divide en bloques fijos que no alcanzan para dos programas."],
-  exp:"Sin abstracción los programas ven la memoria física directamente: si uno escribe en una dirección (por ejemplo la 2000) puede destruir el valor que usaba el otro. (Sec. 3.1)"},
+  t:"¿En qué tipo de sistemas se sigue usando hoy el modelo sin abstracción de memoria?",
+  ok:"En sistemas embebidos simples (como un lavarropas o un horno de microondas), donde todos los programas se conocen de antemano.",
+  bad:["En servidores que ejecutan muchos procesos de usuarios independientes a la vez.","En sistemas de tiempo compartido, porque garantiza la protección entre usuarios.","En cualquier computadora con memoria virtual, para acelerar el acceso."],
+  exp:"Sin abstracción el software ve la memoria física; resulta viable cuando el conjunto de programas es fijo y conocido, como en los electrodomésticos. (Sec. 3.1)"},
  {tema:"3.1 Sin abstracción de memoria",
-  t:"La IBM 360 permitía tener dos programas en memoria. Para resolver la reubicación, ¿qué hacía al cargar el segundo programa?",
-  ok:"Reubicación estática: modificaba sus direcciones al cargarlo, sumándoles la dirección de carga (por ejemplo 16384).",
-  bad:["Usaba un registro base y un registro límite que el hardware sumaba a cada referencia.","Dividía el programa en páginas y las asignaba a marcos mediante una MMU.","Copiaba el primer programa al disco y lo traía de vuelta cuando el segundo terminaba."],
-  exp:"La 360 dividía la memoria en bloques con claves de protección y resolvía la reubicación modificando el programa durante la carga (reubicación estática), solución lenta y complicada. (Sec. 3.1)"}],
-q3:[
+  t:"Sin abstracción de memoria ni hardware especial, ¿cómo se puede lograr cierta concurrencia entre programas?",
+  ok:"Guardando todo el contenido de la memoria en un archivo en disco y cargando el siguiente programa, de modo que solo uno esté en memoria a la vez.",
+  bad:["Cargando ambos programas en memoria y dejando que cada uno use la mitad de las direcciones.","Usando una tabla de páginas por programa que la CPU consulta en cada acceso.","Asignando a cada programa un registro base y un registro límite distintos."],
+  exp:"Mediante intercambio completo de la memoria: como hay un solo programa a la vez en RAM, no hay conflictos entre ellos. (Sec. 3.1)"}],
+c2:[
+ {tema:"3.2.1 Espacios de direcciones",
+  t:"Para tener varios programas en memoria al mismo tiempo sin que interfieran, ¿qué dos problemas hay que resolver?",
+  ok:"La protección (que un programa no acceda a la memoria de otro) y la reubicación (que pueda cargarse en distintas posiciones físicas).",
+  bad:["La fragmentación interna y la fragmentación externa de la memoria.","La velocidad de acceso a disco y el tamaño de la memoria caché.","La planificación de la CPU y la sincronización entre procesos."],
+  exp:"El espacio de direcciones da a cada proceso su propio conjunto de direcciones, lo que resuelve protección y reubicación. (Sec. 3.2.1)"},
+ {tema:"3.2.1 Registros base y límite",
+  t:"¿Cuál es una desventaja de la reubicación dinámica con registros base y límite?",
+  ok:"Hay que hacer una suma y una comparación en cada referencia a memoria, y la suma puede ser lenta si no hay circuitos especiales.",
+  bad:["Impide que dos procesos se carguen en memoria al mismo tiempo.","Obliga a modificar las direcciones del programa cada vez que se carga.","No permite detectar accesos a direcciones fuera del espacio del proceso."],
+  exp:"La CPU suma la base y compara con el límite en cada referencia; la comparación es rápida, pero la suma puede demorar por la propagación del acarreo. (Sec. 3.2.1)"}],
+c3:[
  {tema:"3.2.2 Intercambio",
-  t:"¿Por qué la compactación de memoria generalmente no se utiliza en un sistema con intercambio (swapping)?",
-  ok:"Porque mover todos los procesos para juntar los huecos consume demasiado tiempo de CPU.",
-  bad:["Porque los registros base y límite impiden mover un proceso una vez cargado.","Porque exige que todos los procesos estén en disco al mismo tiempo.","Porque los huecos pequeños nunca pueden reutilizarse aunque se compacten."],
-  exp:"La compactación junta los huecos en uno grande moviendo los procesos hacia abajo, pero copiar tanta memoria lleva demasiado tiempo. (Sec. 3.2.2)"},
+  t:"¿En qué se diferencia el intercambio (swapping) de la memoria virtual?",
+  ok:"El intercambio trae y saca procesos completos de memoria; la memoria virtual permite ejecutar un programa con solo una parte cargada.",
+  bad:["El intercambio permite que un programa sea más grande que la memoria física; la memoria virtual no.","El intercambio solo funciona con cintas magnéticas y la memoria virtual solo con discos.","Son el mismo mecanismo con distinto nombre."],
+  exp:"Swapping: cada proceso entra completo, corre un rato y vuelve al disco. Memoria virtual: el programa puede ejecutarse aunque solo esté parcialmente en memoria principal. (Sec. 3.2.2 y 3.3)"},
  {tema:"3.2.2 Intercambio",
-  t:"El segmento de datos de un proceso puede crecer mientras se ejecuta. Si tiene un proceso vecino pegado y no hay hueco adyacente, ¿qué puede hacer el sistema?",
-  ok:"Moverlo a un hueco suficientemente grande o sacar procesos a disco; por eso conviene asignar memoria extra al cargarlo.",
-  bad:["Ampliar la memoria física de forma automática sin mover ningún proceso.","Dejar que el proceso invada el espacio del vecino mientras este no lo use.","Terminarlo de inmediato, sin intentar moverlo ni intercambiar ningún proceso."],
-  exp:"Si hay un hueco contiguo el proceso crece sobre él; si no, hay que moverlo a un hueco mayor o intercambiar procesos. Asignar memoria extra al cargarlo reduce esa sobrecarga. (Sec. 3.2.2)"}],
-q4:[
+  t:"Cuando un proceso se intercambia a disco, ¿qué conviene copiar?",
+  ok:"Solo la memoria que el proceso realmente usa, sin la memoria extra reservada para su crecimiento.",
+  bad:["Toda la memoria física del sistema, para poder restaurarla completa.","Solo el segmento de código, porque los datos pueden regenerarse.","Solo las páginas modificadas desde el último intercambio."],
+  exp:"Copiar la memoria extra reservada sería un desperdicio: se guarda solo la que está en uso. (Sec. 3.2.2)"}],
+c4:[
  {tema:"3.2.3 Administración de memoria libre",
-  t:"En la administración con mapa de bits, ¿qué consecuencia tiene elegir una unidad de asignación muy pequeña?",
-  ok:"El mapa de bits resulta más grande, porque se necesita un bit por cada unidad de memoria.",
-  bad:["El mapa de bits es más chico, pero se desperdicia mucha memoria en la última unidad de cada proceso.","No hay efecto alguno: el tamaño del mapa depende solo de la cantidad de procesos.","La búsqueda de huecos se vuelve más rápida porque hay menos bits que recorrer."],
-  exp:"El tamaño del mapa depende de la memoria total y de la unidad: unidad chica, mapa grande; unidad grande, mapa chico pero se pierde espacio en la última unidad de cada proceso. (Sec. 3.2.3)"},
+  t:"Al administrar la memoria con una lista enlazada de segmentos, ¿por qué conviene que sea doblemente enlazada?",
+  ok:"Porque al terminar un proceso permite encontrar fácilmente la entrada anterior para fusionar huecos vecinos.",
+  bad:["Porque permite recorrer la lista más rápido en el algoritmo de primer ajuste.","Porque ocupa menos memoria que una lista simple.","Porque evita registrar la dirección de inicio de cada segmento."],
+  exp:"Cuando un proceso termina hay que revisar a sus dos vecinos para fusionar huecos; con enlace doble se llega con facilidad al anterior. (Sec. 3.2.3)"},
  {tema:"3.2.3 Administración de memoria libre",
-  t:"¿Cuál es el principal inconveniente de administrar la memoria libre con un mapa de bits?",
-  ok:"Para ubicar un proceso de k unidades hay que buscar k bits consecutivos en 0, una operación lenta.",
-  bad:["No permite saber qué zonas de la memoria están libres y cuáles ocupadas.","Obliga a mantener una lista doblemente enlazada de huecos ordenada por tamaño.","Al terminar un proceso hay que fusionar a mano los huecos vecinos recorriendo una lista."],
-  exp:"El mapa de bits es simple, pero encontrar una racha de k ceros consecutivos es lento. (Sec. 3.2.3)"}],
-q6:[
+  t:"¿Qué desventaja tiene el algoritmo de mejor ajuste (best fit) frente al de primer ajuste?",
+  ok:"Es más lento porque recorre toda la lista y tiende a dejar muchos huecos diminutos inútiles.",
+  bad:["Siempre deja un único hueco enorme al final de la memoria.","No puede usarse con listas ordenadas por dirección.","Solo funciona si todos los procesos tienen el mismo tamaño."],
+  exp:"Mejor ajuste busca el hueco más chico que alcance, lo que obliga a recorrer toda la lista y llena la memoria de huecos pequeños. (Sec. 3.2.3)"}],
+c5:[
  {tema:"3.3 Memoria virtual",
-  t:"Con memoria virtual paginada, ¿por qué un programa de 64 KB puede ejecutarse en una máquina con solo 32 KB de memoria física?",
-  ok:"Porque solo las páginas necesarias ocupan marcos de memoria física; el resto queda en disco y se trae cuando se necesita.",
-  bad:["Porque el sistema operativo comprime el programa a la mitad al cargarlo.","Porque la MMU duplica automáticamente la cantidad de RAM instalada.","Porque cada instrucción se ejecuta directamente desde el disco sin pasar por la memoria."],
-  exp:"Las páginas virtuales se asignan a marcos, pero no todas deben estar presentes a la vez. Si se referencia una ausente ocurre un fallo de página y el SO la trae del disco. (Sec. 3.3.1)"},
+  t:"Antes de la memoria virtual, los programas grandes se dividían en overlays. ¿Cuál era su principal desventaja?",
+  ok:"El programador debía dividir el programa en partes a mano, una tarea tediosa y propensa a errores.",
+  bad:["Solo podían usarse en sistemas con una única CPU.","Requerían una MMU costosa para funcionar.","No permitían ejecutar programas más grandes que la memoria."],
+  exp:"Con overlays, el programador partía el programa y un gestor cargaba cada pieza; la memoria virtual automatizó esa tarea. (Sec. 3.3)"},
  {tema:"3.3 Memoria virtual",
-  t:"En el esquema del libro (dirección virtual de 16 bits, páginas de 4 KB, 8 marcos), ¿cómo se forma la dirección física de 15 bits?",
-  ok:"Con los 3 bits del número de marco obtenido de la tabla de páginas, seguidos de los 12 bits de desplazamiento copiados sin cambios.",
-  bad:["Con los 4 bits del número de página virtual seguidos de los 12 bits de desplazamiento.","Sumando aritméticamente el número de marco (3 bits) a la dirección virtual completa.","Con 12 bits de número de marco seguidos de 3 bits de desplazamiento."],
-  exp:"La MMU usa los 4 bits altos como índice en la tabla de páginas; el marco (3 bits) reemplaza al número de página y el desplazamiento de 12 bits pasa igual. (Fig. 3-10)"}],
-q11:[
- {tema:"4.1.1 Nomenclatura de archivos",
-  t:"¿Qué diferencia hay entre UNIX y Windows respecto de las extensiones de los nombres de archivo?",
-  ok:"En UNIX son solo una convención; en Windows tienen significado y se asocian al programa que «posee» la extensión.",
-  bad:["En UNIX son obligatorias para poder ejecutar un archivo; en Windows son opcionales.","En Windows son solo una convención; en UNIX las interpreta el sistema operativo.","No hay diferencia: en ambos la extensión determina el formato interno del archivo."],
-  exp:"En UNIX la extensión es una convención de los usuarios y programas; en Windows se registra y asocia a una aplicación. (Sec. 4.1.1)"},
- {tema:"4.1.2 Estructura de archivos",
-  t:"UNIX y Windows ven los archivos como una secuencia no estructurada de bytes. ¿Qué ventaja tiene ese modelo?",
-  ok:"El sistema no impone ni interpreta el contenido, lo que da máxima flexibilidad a los programas de usuario.",
-  bad:["Permite buscar rápidamente un registro por su clave sin recorrer el archivo.","Obliga a que todos los registros tengan igual longitud, lo que simplifica el acceso.","Garantiza que el archivo contenga solo texto ASCII legible."],
-  exp:"El sistema operativo no sabe ni le importa qué hay en el archivo; el significado lo da cada programa. (Sec. 4.1.2)"}],
-q12:[
+  t:"¿Qué función cumple la MMU (unidad de administración de memoria)?",
+  ok:"Traduce cada dirección virtual generada por el programa en la dirección física correspondiente.",
+  bad:["Decide qué proceso recibe la CPU en cada momento.","Almacena de forma permanente las páginas que no caben en la RAM.","Reparte el ancho de banda del disco entre los procesos."],
+  exp:"Las direcciones virtuales pasan por la MMU, que las mapea a direcciones físicas antes de llegar al bus de memoria. (Sec. 3.3.1)"}],
+c6:[
+ {tema:"3.3.1 Paginación",
+  t:"En la tabla de páginas, ¿qué indica el bit presente/ausente de una entrada?",
+  ok:"Si la página virtual está mapeada a un marco de memoria física; si vale 0, el acceso provoca una trampa al sistema operativo.",
+  bad:["Si la página fue modificada desde que se cargó en memoria.","Si la página puede leerse pero no escribirse.","Si la página fue referenciada recientemente por el proceso."],
+  exp:"Con el bit en 0 la MMU genera un fallo de página; con el bit en 1 se usa el número de marco de la entrada. (Sec. 3.3.1)"},
+ {tema:"3.3.1 Paginación",
+  t:"Al producirse un fallo de página, ¿qué hace el sistema operativo?",
+  ok:"Elige un marco poco usado (guardándolo en disco si hace falta), carga allí la página pedida, actualiza el mapa y reinicia la instrucción.",
+  bad:["Termina el proceso, porque accedió a una dirección inválida.","Cambia el tamaño de página para que la dirección quede mapeada.","Reemplaza la dirección virtual por una física al azar y continúa."],
+  exp:"El SO libera un marco, trae la página faltante del disco, corrige la tabla de páginas y reintenta la instrucción que falló. (Sec. 3.3.1)"}],
+c7:[
  {tema:"4.1.3 Tipos de archivos",
-  t:"En UNIX, ¿qué tipo de archivo se utiliza para modelar los discos?",
-  ok:"Archivos especiales de bloques.",
-  bad:["Archivos especiales de caracteres.","Directorios.","Archivos binarios ejecutables."],
-  exp:"Los archivos especiales de caracteres modelan dispositivos de E/S en serie (terminales, impresoras, redes) y los de bloques modelan discos. (Sec. 4.1.3)"},
- {tema:"4.1.4 Acceso a archivos",
-  t:"¿Qué ventaja ofrece un archivo de acceso aleatorio frente a uno de acceso secuencial?",
-  ok:"Permite leer bytes o registros en cualquier orden, indicando la posición en la lectura o con una operación seek.",
-  bad:["Ocupa menos espacio en disco porque no guarda atributos.","Solo puede usarse con cintas magnéticas.","Obliga a leer siempre desde el principio, pero con mayor velocidad."],
-  exp:"El acceso secuencial obliga a leer desde el principio; el aleatorio es esencial, por ejemplo, para bases de datos. (Sec. 4.1.4)"}],
-q13:[
+  t:"¿Qué ventaja tienen los archivos ASCII (de texto)?",
+  ok:"Pueden mostrarse e imprimirse tal cual y editarse con cualquier editor de texto.",
+  bad:["Ocupan siempre menos espacio que un archivo binario equivalente.","Tienen una estructura interna que solo conoce el programa que los creó.","Permiten acceso aleatorio, cosa que los binarios no permiten."],
+  exp:"Los archivos ASCII son líneas de texto; se pueden visualizar, imprimir y editar directamente. (Sec. 4.1.3)"},
+ {tema:"4.1.3 Tipos de archivos",
+  t:"En un archivo ejecutable de UNIX, ¿para qué sirve el «número mágico» del encabezado?",
+  ok:"Para identificar al archivo como ejecutable y evitar ejecutar por accidente un archivo que no tiene ese formato.",
+  bad:["Para indicar la contraseña necesaria para ejecutarlo.","Para guardar el tamaño máximo que puede alcanzar el archivo.","Para registrar quién es el propietario actual del archivo."],
+  exp:"El encabezado del ejecutable comienza con un número mágico que lo identifica como tal. (Sec. 4.1.3, Fig. 4-3)"}],
+c8:[
+ {tema:"4.1.5 Atributos de archivos",
+  t:"¿Qué indica el atributo «archivo» (archive flag) de un archivo?",
+  ok:"Si el archivo necesita copiarse en la próxima copia de seguridad (1) o ya fue respaldado (0).",
+  bad:["Si el archivo está comprimido para ahorrar espacio.","Si el archivo pertenece al sistema y no debe borrarse.","Si el archivo contiene texto ASCII o datos binarios."],
+  exp:"El bit de archivo controla las copias de seguridad: 0 = ya respaldado, 1 = necesita respaldo. (Sec. 4.1.5, Fig. 4-4)"},
+ {tema:"4.1.5 Atributos de archivos",
+  t:"¿Qué efecto tiene el atributo «temporal» (temporary flag) de un archivo?",
+  ok:"El archivo se elimina automáticamente cuando termina el proceso que lo creó.",
+  bad:["El archivo solo puede leerse durante un tiempo limitado.","El archivo se oculta en los listados de directorio.","El archivo se bloquea para que ningún otro proceso lo acceda."],
+  exp:"Con la bandera de temporal en 1, el archivo se borra al salir el proceso. (Sec. 4.1.5, Fig. 4-4)"}],
+c9:[
  {tema:"4.1.6 Operaciones de archivos",
-  t:"¿Para qué sirve la llamada <code>open</code> antes de acceder a un archivo?",
-  ok:"Para que el sistema traiga a memoria los atributos y la lista de direcciones de disco del archivo y acelere los accesos posteriores.",
-  bad:["Para borrar el contenido anterior del archivo y dejarlo listo para escribir.","Para liberar el espacio de las tablas internas una vez terminado el acceso.","Para cambiar el propietario del archivo antes de leerlo."],
-  exp:"open carga atributos y direcciones de disco en memoria; close los libera cuando ya no se necesitan. (Sec. 4.1.6)"},
- {tema:"4.1.7 Programa de ejemplo (copyfile)",
-  t:"En el programa de ejemplo <code>copyfile</code> del libro, ¿cómo se detecta que se llegó al final del archivo de origen?",
-  ok:"La llamada <code>read</code> devuelve 0 bytes leídos y el ciclo de copia termina.",
-  bad:["La llamada <code>write</code> devuelve un valor negativo cuando no hay más datos.","La llamada <code>open</code> devuelve 0 cuando el archivo se terminó de recorrer.","El programa compara el tamaño del archivo con la cantidad de bytes copiados."],
-  exp:"El programa lee bloques con read y los escribe con write; cuando read devuelve 0 no queda nada por leer, cierra ambos archivos y termina sin error. (Sec. 4.1.7)"}],
-q14:[
- {tema:"4.2.1 Directorios de un solo nivel",
-  t:"¿Cuál es el principal problema de un sistema de directorios de un solo nivel cuando lo usan varios usuarios?",
-  ok:"Dos usuarios pueden elegir el mismo nombre para sus archivos y uno sobrescribiría el del otro.",
-  bad:["Es imposible guardar más de un archivo por usuario.","Ubicar un archivo es lento porque hay que recorrer muchos niveles.","Obliga a usar siempre rutas absolutas muy largas."],
-  exp:"Su ventaja es la simplicidad y la rapidez para ubicar archivos, pero genera conflictos de nombres; los sistemas jerárquicos permiten agrupar los archivos de cada usuario. (Sec. 4.2.1–4.2.2)"},
+  t:"¿Qué distingue a la operación <code>append</code> de <code>write</code>?",
+  ok:"Append es una forma restringida de write: solo puede agregar datos al final del archivo.",
+  bad:["Append escribe siempre al principio del archivo, sobrescribiendo su contenido.","Append crea el archivo si no existe, mientras que write nunca lo crea.","Append solo funciona con archivos de acceso secuencial."],
+  exp:"Append es una versión restringida de write que solo agrega datos al final. (Sec. 4.1.6)"},
+ {tema:"4.1.6 Operaciones de archivos",
+  t:"¿Qué hace la operación <code>seek</code> en un archivo de acceso aleatorio?",
+  ok:"Reposiciona el puntero del archivo en un lugar específico, a partir del cual se puede leer o escribir.",
+  bad:["Busca un nombre de archivo dentro de un directorio.","Lee el siguiente registro y avanza el puntero.","Cierra el archivo y libera su entrada en la tabla interna."],
+  exp:"Después de un seek, el archivo puede leerse o escribirse desde la nueva posición. (Sec. 4.1.4 y 4.1.6)"}],
+c10:[
  {tema:"4.2.4 Operaciones de directorios",
-  t:"Un archivo aparece en dos directorios mediante enlaces. ¿Qué ocurre al ejecutar <code>unlink</code> sobre uno de esos nombres?",
-  ok:"Se elimina solo esa entrada de directorio; el archivo sigue existiendo mientras quede otro nombre que lo referencie.",
-  bad:["Se borra el archivo y sus datos del disco, y la otra entrada queda apuntando a la nada.","El sistema devuelve un error: unlink solo sirve para directorios vacíos.","Se eliminan ambas entradas de directorio a la vez."],
-  exp:"unlink quita la entrada indicada; si el archivo estaba en un único directorio, desaparece del sistema de archivos. (Sec. 4.2.4)"}]
+  t:"¿Qué condición debe cumplir un directorio para poder eliminarse?",
+  ok:"Estar vacío (solo con sus entradas «.» y «..»).",
+  bad:["Tener todos sus archivos marcados como de solo lectura.","No ser el directorio de trabajo de ningún usuario conectado.","Haber sido creado por el mismo usuario que lo borra, sin importar su contenido."],
+  exp:"Solo puede eliminarse un directorio vacío; uno que contiene únicamente «.» y «..» se considera vacío. (Sec. 4.2.4)"},
+ {tema:"4.2.2 Directorios jerárquicos",
+  t:"¿Qué ventaja tiene un sistema de directorios jerárquico frente a uno de un solo nivel?",
+  ok:"Cada usuario puede crear los directorios que necesite para agrupar sus archivos de manera natural.",
+  bad:["Es más simple de implementar y ubica los archivos más rápido.","Evita por completo el uso de nombres de ruta.","Permite que solo exista un archivo con cada nombre en todo el sistema."],
+  exp:"La jerarquía permite agrupar los archivos de cada usuario y evita los conflictos de nombres del modelo de un nivel. (Sec. 4.2.2)"}]
 };
 
 /* ============================ GENERADORES ============================ */
@@ -228,43 +250,36 @@ function mkRadio(r, key, label, okHtml, badHtmls){
 }
 const conceptual = pool => r => {const v=pool[r.int(0,pool.length-1)];return {tema:v.tema,texto:`<p>${v.t}</p>`,partes:[mkRadio(r,'a','',v.ok,v.bad)],exp:v.exp};};
 
-function genBaseLimite(r){
-  const base=r.pick([4096,8192,12288,16384,20480,24576,32768,40960]);
-  const lim=r.pick([4096,8192,12288,16384,20480]);
-  const fault=r.next()<0.35;
-  const addr=fault?lim+r.int(0,3000):4*r.int(1,lim/4-1);
-  const phys=base+addr;
-  const fmt=n=>`Se accede a la dirección física <b>${n}</b>.`;
-  const faultTxt='Se produce una falla (trap) hacia el sistema operativo, porque la dirección es mayor o igual que el límite.';
-  let ok,bad;
-  if(!fault){ok=fmt(phys);bad=uniqNums([addr,base+lim,phys+lim],[phys],2).map(fmt);bad.push(faultTxt);}
-  else{ok=faultTxt;bad=uniqNums([phys,addr,base+lim,phys+lim],[],3).map(fmt);}
-  return {tema:"3.2.1 Registros base y límite",
-    texto:`<p>Un sistema usa reubicación dinámica con registros base y límite. Para el proceso en ejecución: <b>base = ${base}</b> y <b>límite = ${lim}</b>. El proceso ejecuta <code>JMP ${addr}</code>. ¿Qué ocurre?</p>`,
-    partes:[mkRadio(r,'a','',ok,bad)],
-    exp:`El hardware compara la dirección con el límite: ${addr} ${fault?'≥':'<'} ${lim}. `+(fault?'Como no está dentro del espacio del proceso, se genera una falla.':`Como está dentro, suma la base: ${base} + ${addr} = ${phys}.`)};
-}
-
-function genHuecos(r){
-  let sizes,req,first,best,worst;
-  for(let k=0;k<500&&!sizes;k++){
-    const pool=[];while(pool.length<5){const s=r.int(6,40);if(!pool.includes(s))pool.push(s);}
-    const rq=r.int(5,24);
-    const fits=pool.map((s,i)=>i).filter(i=>pool[i]>=rq);
-    if(fits.length<3)continue;
-    const f=fits[0],b=fits.reduce((a,i)=>pool[i]<pool[a]?i:a),w=fits.reduce((a,i)=>pool[i]>pool[a]?i:a);
-    if(new Set([f,b,w]).size===3){sizes=pool;req=rq;first=f;best=b;worst=w;}
+/* --- Ejercicio: mapa de bits (3.2.3) --- */
+function genBitmap(r){
+  const u=r.pick([2,4,8]);
+  let bits=null,kReq=0,first=null,best=null,runs=null;
+  for(let k=0;k<2000&&!bits;k++){
+    const b=[];let cur=r.next()<0.5?1:0;
+    while(b.length<32){const len=r.int(1,6);for(let j=0;j<len&&b.length<32;j++)b.push(cur);cur^=1;}
+    const rs=[];let i=0;
+    while(i<32){if(b[i]===0){let j=i;while(j<32&&b[j]===0)j++;rs.push({s:i,l:j-i});i=j;}else i++;}
+    const kr=r.int(2,5),fit=rs.filter(x=>x.l>=kr);
+    if(fit.length<2)continue;
+    const f=fit[0],bt=fit.reduce((a,x)=>x.l<a.l?x:a);
+    if(bt.s===f.s||fit.filter(x=>x.l===bt.l).length>1)continue;
+    bits=b;kReq=kr;first=f;best=bt;runs=rs;
   }
-  if(!sizes){sizes=[14,8,30,12,20];req=10;first=0;best=3;worst=2;}
-  const a=r.pick([{n:'primer ajuste (<i>first fit</i>)',i:first},{n:'mejor ajuste (<i>best fit</i>)',i:best},{n:'peor ajuste (<i>worst fit</i>)',i:worst}]);
-  const tabla=`<div class="tbls"><table><tr><th>Hueco</th>${sizes.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr><tr><th>Tamaño (KB)</th>${sizes.map(s=>`<td>${s}</td>`).join('')}</tr></table></div>`;
-  return {tema:"3.2.3 Listas enlazadas y algoritmos de ubicación",
-    texto:`<p>La memoria libre se administra con una lista enlazada de huecos, recorrida en orden de dirección creciente (hueco 1 primero). Llega un proceso que necesita <b>${req} KB</b> y el sistema usa <b>${a.n}</b>.</p>`,
-    contexto:tabla,
+  if(!bits){
+    bits=("11"+"00000"+"111"+"000"+"11"+"00000000"+"111"+"000000").split('').map(Number);
+    kReq=3;runs=[{s:2,l:5},{s:10,l:3},{s:15,l:8},{s:26,l:6}];first=runs[0];best=runs[1];
+  }
+  const free=bits.filter(x=>x===0).length,big=Math.max(...runs.map(x=>x.l));
+  const rows=[0,1,2,3].map(g=>`<tr><td>${g*8}–${g*8+7}</td><td><code>${bits.slice(g*8,g*8+8).join(' ')}</code></td></tr>`).join('');
+  return {tema:"Ejercicio · 3.2.3 Mapa de bits",
+    texto:`<p>La memoria se administra con un mapa de bits (1 = unidad ocupada, 0 = unidad libre). Cada unidad de asignación es de <b>${u} KB</b> y las unidades se numeran desde 0. Llega un proceso que necesita <b>${kReq} unidades</b> (${kReq*u} KB).</p>`,
+    contexto:`<div class="tbls"><table><tr><th>Unidades</th><th>Bits</th></tr>${rows}</table></div>`,
     partes:[
-      {key:'a',label:'¿Qué hueco se asigna al proceso?',tipo:'radio',opciones:sizes.map((s,i)=>({id:'o'+i,html:`Hueco ${i+1} (${s} KB)`})),correcta:'o'+a.i},
-      {key:'b',label:'Tamaño del hueco que queda luego de la asignación (KB)',tipo:'num',correcta:sizes[a.i]-req}],
-    exp:`Huecos donde entra el proceso: ${sizes.map((s,i)=>s>=req?`${i+1} (${s} KB)`:null).filter(Boolean).join(', ')}. Primer ajuste: hueco ${first+1}; mejor ajuste: hueco ${best+1}; peor ajuste: hueco ${worst+1}. Con ${a.n.replace(/<[^>]+>/g,'')}: hueco ${a.i+1}, ${sizes[a.i]} − ${req} = ${sizes[a.i]-req} KB.`};
+      {key:'a',label:'Memoria libre total (KB)',tipo:'num',correcta:free*u},
+      {key:'b',label:'Tamaño del hueco libre más grande (KB)',tipo:'num',correcta:big*u},
+      {key:'c',label:'Con primer ajuste: número de la unidad donde empieza el proceso',tipo:'num',correcta:first.s},
+      {key:'d',label:'Con mejor ajuste: número de la unidad donde empieza el proceso',tipo:'num',correcta:best.s}],
+    exp:`Huecos (unidad inicial, largo en unidades): ${runs.map(x=>`(${x.s}, ${x.l})`).join(', ')}. Libres: ${free} unidades × ${u} KB = ${free*u} KB. Hueco mayor: ${big} × ${u} = ${big*u} KB. Para ${kReq} unidades, primer ajuste toma el primer hueco que alcanza (unidad ${first.s}); mejor ajuste toma el más chico que alcanza (unidad ${best.s}, largo ${best.l}).`};
 }
 
 /* --- Paginación (Figs. 3-9 y 3-10): 16 páginas de 4 KB, 8 marcos --- */
@@ -280,74 +295,61 @@ function tablaHtml(t){
 }
 const mapped=t=>t.map((f,p)=>f===null?-1:p).filter(p=>p>=0);
 const unmapped=t=>t.map((f,p)=>f===null?p:-1).filter(p=>p>=0);
-const offRand=r=>r.next()<0.3?r.int(1,60):r.int(1,4095);
 
-function genPag1(r,t){
-  const p=r.pick(mapped(t)),off=offRand(r),va=p*4096+off,f=t[p],pa=f*4096+off;
-  return {tema:"3.3.1 Paginación: traducción de direcciones",contexto:tablaHtml(t),
-    texto:`<p>Un programa ejecuta la instrucción <code>MOV REG,${va}</code>. La MMU traduce la dirección virtual usando la tabla de páginas. Complete cada paso (todo en decimal).</p>`,
-    partes:[{key:'a',label:'Número de página virtual',tipo:'num',correcta:p},{key:'b',label:'Desplazamiento dentro de la página',tipo:'num',correcta:off},{key:'c',label:'Número de marco de página',tipo:'num',correcta:f},{key:'d',label:'Dirección física resultante',tipo:'num',correcta:pa}],
-    exp:`${va} = ${p}×4096 + ${off} → página ${p}, desplazamiento ${off}. La tabla asigna la página ${p} al marco ${f}. Dirección física = ${f}×4096 + ${off} = ${pa}.`};
-}
-function genPag2(r,t){
-  const u=r.pick(unmapped(t)),off=offRand(r),va=u*4096+off;
-  const pf=r.pick(mapped(t)),f=t[pf],np=f*4096+off;
-  let f2;do{f2=r.int(0,7);}while(f2===f&&false);
-  const fake=f2*4096+off;
-  return {tema:"3.3.1 Paginación: fallo de página",contexto:tablaHtml(t),
-    texto:`<p>Con la misma tabla de páginas, el programa ejecuta <code>MOV REG,${va}</code>.</p>`,
+/* Ejercicio: parámetros del esquema de paginación (variante del libro) */
+function genPagParams(r){
+  const ps=r.pick([1,2,8]),phys=r.pick([32,64,128]);
+  const offBits=Math.log2(ps*1024),pages=65536/(ps*1024),frames=phys/ps,physBits=Math.log2(phys*1024);
+  return {tema:"Ejercicio · 3.3.1 Paginación: diseño del esquema",
+    texto:`<p>En el libro (Fig. 3-9) se usan direcciones virtuales de 16 bits, páginas de 4 KB y 32 KB de memoria física. Suponga ahora un computador con <b>direcciones virtuales de 16 bits</b>, <b>${phys} KB de memoria física</b> y <b>páginas de ${ps} KB</b>.</p>`,
     partes:[
-      {key:'a',label:'Número de página virtual referenciada',tipo:'num',correcta:u},
-      mkRadio(r,'b','¿Qué ocurre al intentar traducir esa dirección?','Fallo de página: la página no está mapeada (bit presente/ausente = 0) y la MMU genera una trampa al sistema operativo.',[`La MMU la traduce normalmente y se accede a la dirección física ${fake}.`,'Se produce un error de protección porque la dirección supera el espacio de direcciones del proceso.','El programa termina automáticamente: una página sin marco asignado nunca puede cargarse.']),
-      {key:'c',label:`Para resolver el fallo, el SO desaloja la página virtual ${pf} y carga la página ${u} en el marco que esta ocupaba; luego reinicia la instrucción. ¿Con qué dirección física se accede ahora?`,tipo:'num',correcta:np}],
-    exp:`${va} = ${u}×4096 + ${off}: la página ${u} no está mapeada (✕) → fallo de página. La página ${pf} ocupaba el marco ${f}; la página ${u} se carga ahí. Nueva dirección física = ${f}×4096 + ${off} = ${np}.`};
-}
-function genPag3(r,t){
-  const p=r.pick(mapped(t)),off=r.int(0,4095),f=t[p],pa=f*4096+off;
-  const pb=p.toString(2).padStart(4,'0'),ob=off.toString(2).padStart(12,'0');
-  const bits=(pb+ob).match(/.{4}/g).join(' ');
-  return {tema:"3.3.1 Paginación: división en bits (Fig. 3-10)",contexto:tablaHtml(t),
-    texto:`<p>La MMU recibe la dirección virtual de 16 bits <code>${bits}</code> (agrupada de a 4 bits para facilitar la lectura). Recuerde que 4 bits seleccionan la página y 12 bits son el desplazamiento.</p>`,
-    partes:[{key:'a',label:'Número de página virtual (decimal)',tipo:'num',correcta:p},{key:'b',label:'Desplazamiento (decimal)',tipo:'num',correcta:off},{key:'c',label:'Dirección física de salida, de 15 bits (binario)',tipo:'bin',bits:15,correcta:pa}],
-    exp:`Los 4 bits altos ${pb} = página ${p}; los 12 bits bajos ${ob} = desplazamiento ${off}. La tabla da el marco ${f} = ${f.toString(2).padStart(3,'0')} (3 bits). Salida = ${f.toString(2).padStart(3,'0')} ${ob} = ${pa.toString(2).padStart(15,'0')} (decimal ${pa}).`};
-}
-function genPag4(r,t){
-  const f=r.int(0,7),off=r.int(1,4095),pa=f*4096+off,p=t.indexOf(f),va=p*4096+off;
-  return {tema:"3.3.1 Paginación: traducción inversa",contexto:tablaHtml(t),
-    texto:`<p>Un dato fue leído de la dirección <b>física ${pa}</b>. Usando la tabla de páginas, determine qué dirección virtual generó el programa para acceder a él (decimal).</p>`,
-    partes:[{key:'a',label:'Número de marco de página',tipo:'num',correcta:f},{key:'b',label:'Número de página virtual mapeada a ese marco',tipo:'num',correcta:p},{key:'c',label:'Dirección virtual correspondiente',tipo:'num',correcta:va}],
-    exp:`${pa} = ${f}×4096 + ${off} → marco ${f}, desplazamiento ${off}. La tabla indica que el marco ${f} contiene la página virtual ${p}. Dirección virtual = ${p}×4096 + ${off} = ${va}.`};
+      {key:'a',label:'Bits del desplazamiento (offset)',tipo:'num',correcta:offBits},
+      {key:'b',label:'Cantidad de páginas virtuales',tipo:'num',correcta:pages},
+      {key:'c',label:'Cantidad de marcos de página',tipo:'num',correcta:frames},
+      {key:'d',label:'Bits de la dirección física',tipo:'num',correcta:physBits}],
+    exp:`Página de ${ps} KB = ${ps*1024} bytes = 2^${offBits} → ${offBits} bits de desplazamiento. Espacio virtual 2^16 = 65536 bytes → 65536 / ${ps*1024} = ${pages} páginas (${16-offBits} bits de número de página). Marcos = ${phys} KB / ${ps} KB = ${frames}. Memoria física ${phys} KB = 2^${physBits} bytes → ${physBits} bits.`};
 }
 
-function genRuta(r){
-  const names=r.shuffle(['usr','home','ast','alfredo','proyectos','docs','tmp','src','bin','etc','var','tareas','cent35','so','lib','informes','practicas']);
-  const depth=r.int(3,4),wd=names.slice(0,depth),rest=names.slice(depth,depth+2),up=r.int(1,2);
-  const abs=a=>'/'+a.join('/');
-  const ok=abs(wd.slice(0,depth-up).concat(rest));
-  const bad=[1,2,3].filter(u=>u!==up).map(u=>abs(wd.slice(0,depth-u).concat(rest)));
-  bad.push(abs(wd.concat(rest)));
-  const rel='../'.repeat(up)+rest.join('/');
-  return {tema:"4.2.3 Nombres de rutas",
-    texto:`<p>El directorio de trabajo de un proceso es <code>${abs(wd)}</code>. El proceso accede a un archivo con la ruta relativa <code>${rel}</code>. Recuerde que <code>.</code> es el directorio actual y <code>..</code> su directorio padre. ¿Cuál es la ruta absoluta del archivo?</p>`,
-    partes:[mkRadio(r,'a','',`<code>${ok}</code>`,bad.map(b=>`<code>${b}</code>`))],
-    exp:`Cada <code>..</code> sube un nivel desde ${abs(wd)}: ${up} ${up===1?'nivel':'niveles'} → ${abs(wd.slice(0,depth-up))||'/'}. Luego se agrega ${rest.join('/')}. Resultado: ${ok}.`};
+/* Ejercicio: secuencia de traducciones, con fallos de página */
+function genPagSecuencia(r,t){
+  const nU=r.int(1,2),ps=r.shuffle(mapped(t)).slice(0,4-nU),us=r.shuffle(unmapped(t)).slice(0,nU);
+  const items=r.shuffle(ps.concat(us)).map(p=>({p,off:r.int(1,4095)}));
+  const partes=items.map((x,i)=>{const va=x.p*4096+x.off;return {key:'abcd'[i],label:`<code>MOV REG,${va}</code>`,tipo:'dir',correcta:t[x.p]===null?null:t[x.p]*4096+x.off};});
+  return {tema:"Ejercicio · 3.3.1 Paginación: traducción de direcciones",contexto:tablaHtml(t),
+    texto:`<p>Un programa ejecuta, en este orden, las instrucciones indicadas abajo. Para cada una escriba la <b>dirección física</b> (en decimal) a la que accede la MMU o, si se produce un fallo de página, escriba <b>FP</b>. Considere que la tabla de páginas no cambia entre una instrucción y la siguiente.</p>`,
+    partes,
+    exp:items.map(x=>{const va=x.p*4096+x.off,f=t[x.p];return f===null?`${va} = ${x.p}×4096 + ${x.off}: la página ${x.p} no está mapeada → FP.`:`${va} = ${x.p}×4096 + ${x.off}: página ${x.p} → marco ${f}; ${f}×4096 + ${x.off} = ${f*4096+x.off}.`;}).join(' ')};
+}
+
+/* Ejercicio: traducción inversa en binario (Fig. 3-10 al revés) */
+function genPagInversa(r,t){
+  const f=r.int(0,7),off=r.int(0,4095),pa=f*4096+off,p=t.indexOf(f),va=p*4096+off;
+  const pab=pa.toString(2).padStart(15,'0');
+  return {tema:"Ejercicio · 3.3.1 Paginación: traducción inversa en binario",contexto:tablaHtml(t),
+    texto:`<p>La memoria recibió la dirección física de 15 bits <code>${pab}</code>. Usando la tabla de páginas, determine qué dirección virtual de 16 bits generó el programa.</p>`,
+    partes:[
+      {key:'a',label:'Número de marco de página (decimal)',tipo:'num',correcta:f},
+      {key:'b',label:'Número de página virtual mapeada a ese marco (decimal)',tipo:'num',correcta:p},
+      {key:'c',label:'Dirección virtual de 16 bits (binario)',tipo:'bin',bits:16,correcta:va}],
+    exp:`Los 3 bits altos ${pab.slice(0,3)} = marco ${f}; los 12 bits bajos ${pab.slice(3)} son el desplazamiento (${off}). La tabla indica que el marco ${f} contiene la página virtual ${p} = ${p.toString(2).padStart(4,'0')}. Dirección virtual = ${p.toString(2).padStart(4,'0')} ${pab.slice(3)} = ${va.toString(2).padStart(16,'0')} (decimal ${va}).`};
 }
 
 function buildExam(seedStr){
   const mk=i=>new Rng(seedStr+'#q'+i);
   const t=genTabla(new Rng(seedStr+'#tabla'));
-  const B=[conceptual(POOL.q1),genBaseLimite,conceptual(POOL.q3),conceptual(POOL.q4),genHuecos,conceptual(POOL.q6),
-    r=>genPag1(r,t),r=>genPag2(r,t),r=>genPag3(r,t),r=>genPag4(r,t),
-    conceptual(POOL.q11),conceptual(POOL.q12),conceptual(POOL.q13),conceptual(POOL.q14),genRuta];
+  const B=[conceptual(POOL.c1),conceptual(POOL.c2),conceptual(POOL.c3),conceptual(POOL.c4),genBitmap,
+    conceptual(POOL.c5),conceptual(POOL.c6),genPagParams,r=>genPagSecuencia(r,t),r=>genPagInversa(r,t),
+    conceptual(POOL.c7),conceptual(POOL.c8),conceptual(POOL.c9),conceptual(POOL.c10)];
   return B.map((b,i)=>{const q=b(mk(i));q.n=i+1;return q;});
 }
 
 /* ============================ CORRECCIÓN ============================ */
-const parseNum=s=>{const x=String(s||'').replace(/[\s. ]/g,'');return /^\d+$/.test(x)?parseInt(x,10):NaN;};
+const parseNum=s=>{const x=String(s||'').trim().replace(/\s*(bytes?|bits?|kb|b)$/i,'').replace(/[\s.\u00a0]/g,'');return /^\d+$/.test(x)?parseInt(x,10):NaN;};
 function gradePart(p,g){
   g=String(g||'');
   if(p.tipo==='radio')return g===p.correcta;
   if(p.tipo==='num')return parseNum(g)===p.correcta;
+  if(p.tipo==='dir'){if(p.correcta===null)return /^(fp|pf|x|fallo|fallo de pagina|page fault)$/.test(norm(g));return parseNum(g)===p.correcta;}
   if(p.tipo==='bin'){const x=g.replace(/[\s_]/g,'');return /^[01]+$/.test(x)&&x.length<=p.bits&&parseInt(x,2)===p.correcta;}
   return false;
 }
@@ -378,7 +380,7 @@ function viewInicio(){
   <div class="card">
     <h1>${esc(CONFIG.titulo)}</h1>
     <p class="sub">${esc(CONFIG.subtitulo)}</p>
-    <ul class="facts"><li><b>${NPREG}</b> preguntas</li>${CONFIG.duracionMin?`<li><b>${CONFIG.duracionMin}</b> minutos</li>`:''}<li>Temas 3.1 a 3.3 y 4.1 a 4.2</li><li>Con calculadora</li></ul>
+    <ul class="facts"><li><b>${NPREG}</b> preguntas</li>${CONFIG.duracionMin?`<li><b>${CONFIG.duracionMin}</b> minutos</li>`:''}<li><b>4</b> ejercicios</li><li>Temas 3.1 a 3.3 y 4.1 a 4.2</li><li>Con calculadora</li></ul>
     <form id="f-inicio" autocomplete="off">
       <label class="field" for="in-nombre">Apellido y nombre<input id="in-nombre" required></label>
       <label class="field" for="in-id">DNI o legajo<input id="in-id" required inputmode="numeric"></label>
@@ -445,7 +447,7 @@ function refreshNav(){
 function partHtml(i,p,a){
   const v=(a||{})[p.key]||'';
   if(p.tipo==='radio')return `<fieldset class="part">${p.label?`<legend>${p.label}</legend>`:''}${p.opciones.map(o=>`<label class="opt"><input type="radio" name="q${i}${p.key}" value="${o.id}" data-q="${i}" data-p="${p.key}"${v===o.id?' checked':''}><span>${o.html}</span></label>`).join('')}</fieldset>`;
-  return `<label class="pfield ${p.tipo}">${p.label}<input class="num${p.tipo==='bin'?' mono':''}" type="text" inputmode="${p.tipo==='bin'?'numeric':'numeric'}" autocomplete="off" data-q="${i}" data-p="${p.key}" value="${esc(v)}" placeholder="${p.tipo==='bin'?'solo 0 y 1':'número'}"></label>`;
+  return `<label class="pfield ${p.tipo}">${p.label}<input class="num${p.tipo==='bin'?' mono':''}" type="text" inputmode="${p.tipo==='bin'?'numeric':'numeric'}" autocomplete="off" data-q="${i}" data-p="${p.key}" value="${esc(v)}" placeholder="${p.tipo==='bin'?'solo 0 y 1':p.tipo==='dir'?'número o FP':'solo el número'}"></label>`;
 }
 function showQ(i){
   S.cur=i;const q=S.exam[i],a=S.answers[i];
@@ -473,7 +475,7 @@ function finalizar(auto){
 
 /* ---------- revisión (alumno, docente y clave) ---------- */
 const givenHtml=(p,g)=>!g?'<i>sin responder</i>':p.tipo==='radio'?((p.opciones.find(o=>o.id===g)||{}).html||esc(g)):`<code>${esc(g)}</code>`;
-const correctHtml=p=>p.tipo==='radio'?p.opciones.find(o=>o.id===p.correcta).html:p.tipo==='bin'?`<code>${p.correcta.toString(2).padStart(p.bits,'0')}</code>`:`<code>${p.correcta}</code>`;
+const correctHtml=p=>p.tipo==='radio'?p.opciones.find(o=>o.id===p.correcta).html:p.tipo==='dir'&&p.correcta===null?'<code>FP</code> (fallo de página)':p.tipo==='bin'?`<code>${p.correcta.toString(2).padStart(p.bits,'0')}</code>`:`<code>${p.correcta}</code>`;
 function reviewHtml(det,{given,correct}){
   return det.map(d=>{
     const st=!given?'key':d.frac===1?'ok':d.frac===0?'bad':'part';
